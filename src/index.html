@@ -17,7 +17,7 @@
 --line:light-dark(#e1e3ee,#2a2f52);--band:light-dark(#23307a,#1a2160);--bandink:#fff;--acc:light-dark(#e8432a,#ff6a4d);
 --t-app:light-dark(#2f63d6,#6f9bff);--t-sca:light-dark(#d1302a,#ff6b63);--t-lav:light-dark(#b26a00,#f0a63a);--t-todo:light-dark(#7a4fc9,#b18cff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}.remh{margin:.5rem 0 0;font-size:.95rem;color:var(--mute)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}.fotol{width:100%;justify-content:center;margin:10px 0 4px;min-height:48px;font-size:1rem}.remh{margin:.5rem 0 0;font-size:.95rem;color:var(--mute)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -382,7 +382,7 @@ function rOggi(){
  h+=L.length?`<ul class="list">${L.map(e=>row(e,{noDate:true,big:true})).join('')}</ul>`:'<p class="empty">Nessun appuntamento oggi.</p>';
  if(N.length)h+=`<h4>Domani</h4><ul class="list">${N.map(e=>row(e,{noDate:true,big:true})).join('')}</ul>`;
  h+=`<button type="button" class="linkb" data-v2="elenco">Tutti gli appuntamenti</button></section>
- <section class="card oc todo"><h2 class="vh">Cose da fare <small>${T.length||''}</small></h2><form class="cmd" id="tadd"><input id="tai" placeholder="Scrivi e premi +" autocomplete="off" enterkeyhint="done"><button class="ok" aria-label="Aggiungi">+</button></form>
+ <section class="card oc todo"><h2 class="vh">Cose da fare <small>${T.length||''}</small></h2><form class="cmd" id="tadd"><input id="tai" placeholder="Scrivi e premi +" autocomplete="off" enterkeyhint="done"><button class="ok" aria-label="Aggiungi">+</button></form><button type="button" class="cb k-foto fotol" data-plist="1">📷 Leggi una lista da foto</button>
  <ul class="list" style="margin-top:10px">${T.slice(0,12).map(it=>row({it,date:''},{noType:true})).join('')}</ul>${!T.length?'<p class="empty">Niente da fare.</p>':''}${T.length>12?`<button type="button" class="linkb" data-v2="note">Vedi tutte (${T.length})</button>`:''}</section></div>`;
  return h}
 function rList(){
@@ -401,7 +401,7 @@ function rNotes(){
  const T=items.filter(i=>!i.date&&(!q||i.title.toLowerCase().includes(q))).sort((a,b)=>a.done-b.done||b.pr-a.pr||b.up-a.up);
  const open=T.filter(i=>!i.done),dn=T.filter(i=>i.done);
  return `<input class="search" id="q" type="search" placeholder="Cerca nella lista e nelle note" value="${esc(q)}">
- <div class="card todo"><h3>Cose da fare</h3><form class="cmd" id="tadd"><input id="tai" placeholder="Aggiungi alla lista, es. comprare lampadine" autocomplete="off" enterkeyhint="done"><button class="ok">+ Aggiungi</button></form>
+ <div class="card todo"><h3>Cose da fare</h3><form class="cmd" id="tadd"><input id="tai" placeholder="Aggiungi alla lista, es. comprare lampadine" autocomplete="off" enterkeyhint="done"><button class="ok">+ Aggiungi</button></form><button type="button" class="cb k-foto fotol" data-plist="1">📷 Leggi una lista da foto</button>
  <ul class="list" style="margin-top:10px">${open.map(it=>row({it,date:''},{noType:true})).join('')}</ul>${!open.length?'<p class="empty">Lista vuota. Scrivi qui sopra o di\' «aggiungi alla lista comprare lampadine».</p>':''}
  ${dn.length?`<details><summary>Fatte (${dn.length})</summary><ul class="list">${dn.map(it=>row({it,date:''},{noType:true})).join('')}</ul><div class="btns"><button type="button" class="cb k-del" id="tclr">Togli le fatte</button></div></details>`:''}</div>
  <h3 class="nh">Note</h3><div class="notes"><button class="ncard new" data-nnew="1">+ Nuova nota</button>${L.map(n=>`<button class="ncard" data-note="${esc(n.id)}"><span>${esc(n.text)}</span><small>${esc(cap(new Date(n.up).toLocaleString('it-IT',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})))}</small></button>`).join('')}</div>${!L.length&&q?'<p class="empty">Nessuna nota trovata.</p>':''}`;
@@ -685,15 +685,21 @@ async function runCmd(text){
  if(!r||typeof r!=='object'||!r.action)r=localParse(text);
  applyCmd(r,text);
 }
-let extracted=[];
+let extracted=[],listMode=false;
+const LIST_HEAD=/^(lista|la lista|cose da fare|da fare|to ?do|spesa|lista della spesa|promemoria)\s*[:.]?$/i;
+function listLines(lines){const out=[];const seen=new Set();for(let l of lines){l=String(l).replace(/^\s*(?:[-–—•*·□☐☑✓✔>]+\s*|\[\s?[xX✓ ]?\]\s*|\(?\d{1,2}\s*[.)\-]\s*|o\s+(?=[A-Za-zÀ-ù]{3}))/,'').replace(/\s+/g,' ').replace(/[.;,]+$/,'').trim();
+ if(l.length<2||LIST_HEAD.test(l)||!/[a-zà-ù]{2}/i.test(l))continue;if((l.match(/[a-zà-ù]/gi)||[]).length<l.replace(/\s/g,'').length*0.5)continue;
+ const k=l.toLowerCase();if(seen.has(k))continue;seen.add(k);out.push({type:'todo',title:cap(l).slice(0,140),date:'',time:'',notes:'',on:true})}return out.slice(0,40)}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-plist]'))return;listMode=true;$('#camb').click()});
 function rExtract(){showAns(`<h4>Ho letto ${extracted.length} ${extracted.length===1?'voce':'voci'}: controlla e inserisci</h4>${extracted.map((x,i)=>`<div class="ex"><input type="checkbox" data-xk="${i}" ${x.on?'checked':''} aria-label="Includi"><div class="exf"><input class="t" data-xf="title" data-xi="${i}" value="${esc(x.title)}" aria-label="Titolo"><input type="date" data-xf="date" data-xi="${i}" value="${esc(x.date)}" aria-label="Data"><select data-xf="type" data-xi="${i}" aria-label="Tipo">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}" ${k===x.type?'selected':''}>${t.n}</option>`).join('')}</select></div></div>`).join('')}<div class="btns"><button type="button" class="ok" id="xins">Inserisci selezionate</button><button type="button" class="cb k-no" id="ansx">Annulla</button></div>`);
  $('#ansx').onclick=()=>{extracted=[];showAns('')};
  $('#ans').oninput=$('#ans').onchange=e=>{const t=e.target;if(t.dataset.xk!==undefined)extracted[+t.dataset.xk].on=t.checked;if(t.dataset.xf)extracted[+t.dataset.xi][t.dataset.xf]=t.value};
  $('#xins').onclick=()=>{const A=extracted.filter(x=>x.on&&x.title.trim()).map(x=>norm({id:newId(),...x,title:x.title.trim(),rem:x.date?(TYPES[x.type]||TYPES.todo).rem:[]}));
   A.forEach(it=>{items.push(it);push(it)});persist();render();extracted=[];showAns('');
   toast('Inserite '+A.length+' voci.',()=>{A.forEach(a=>{items=items.filter(x=>x.id!==a.id);drop(a.id)});persist();render()});speak('Ho inserito '+A.length+(A.length===1?' voce.':' voci.'))}}
-function ocrToItems(txt){
+function ocrToItems(txt,lm){
  const lines=txt.split(/\n+/).map(l=>l.trim()).filter(Boolean),low=txt.toLowerCase();
+ if(lm)return listLines(lines);
  const dRe=/\b(\d{1,2})\s*[\/.\-]\s*(\d{1,2})\s*[\/.\-]\s*(\d{2,4})\b/g;
  const pD=(d,m,y)=>{y=+y;if(y<100)y+=2000;const x=new Date(y,+m-1,+d);return x.getMonth()===+m-1&&x.getDate()===+d?ymd(x):''};
  const tRe=new RegExp('\\b(\\d{1,2})\\s+('+MONTHS.join('|')+')\\s+(\\d{4})\\b','g');
@@ -714,14 +720,14 @@ function ocrToItems(txt){
   const ty=typesIn(lw)[0];
   return{type:date?(ty||(time?'app':'todo')):'todo',title:cap(t),date,time,notes:'',on:true}}).filter(x=>x.title.length>=3);
 }
-$('#camb').onclick=async()=>{const h=$('#cmdh');
+$('#camb').onclick=async()=>{const h=$('#cmdh'),lm=listMode;listMode=false;
  if(!native){h.textContent='La lettura delle foto funziona nell\'app sul telefono.';return}
- try{const ph=await NT.Camera.getPhoto({resultType:'base64',source:'PROMPT',quality:90,width:2000,correctOrientation:true,promptLabelHeader:'Leggi da foto',promptLabelPhoto:'Dalla galleria',promptLabelPicture:'Scatta una foto',promptLabelCancel:'Annulla'});
+ try{const ph=await NT.Camera.getPhoto({resultType:'base64',source:'PROMPT',quality:90,width:2000,correctOrientation:true,promptLabelHeader:lm?'Foto della lista':'Leggi da foto',promptLabelPhoto:'Dalla galleria',promptLabelPicture:'Scatta una foto',promptLabelCancel:'Annulla'});
   h.textContent='Sto leggendo la foto…';
   const res=await NT.OCR.detectText({base64Image:ph.base64String,rotation:0});
-  extracted=ocrToItems(String(res?.text||''));
+  extracted=ocrToItems(String(res?.text||''),lm);
   if(extracted.length){h.textContent='Ho letto la foto.';rExtract();speak('Ho trovato '+extracted.length+(extracted.length===1?' voce':' voci')+'. Controlla e tocca Inserisci.')}
-  else{h.textContent='Non ho trovato testo da inserire in questa foto.';speak('Non ho trovato nulla da inserire.')}
+  else{h.textContent=lm?'Non riesco a leggere la lista: prova con più luce, il foglio dritto e la scrittura grande.':'Non ho trovato testo da inserire in questa foto.';speak('Non ho trovato nulla da inserire.')}
  }catch(err){if(/cancel/i.test(err?.message||''))h.textContent='';else h.textContent='Non sono riuscito a leggere la foto. Riprova con più luce e il foglio dritto.'}};
 function showAns(html){const a=$('#ans');a.innerHTML=html;a.hidden=!html}
 let pendingCh=null;
