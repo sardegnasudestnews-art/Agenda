@@ -1,0 +1,19 @@
+name: Mantieni la chiave di firma
+
+# GitHub cancella una cache non usata per 7 giorni. Questo controllo la legge
+# ogni 3 giorni, così gli aggiornamenti dell'app si installano sempre sopra.
+on:
+  schedule:
+    - cron: '17 6 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  tocca:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/agenda-prova.keystore
+          key: agenda-prova-keystore-v2
+          fail-on-cache-miss: true
+      - run: sha256sum ~/agenda-prova.keystore | cut -c1-16
