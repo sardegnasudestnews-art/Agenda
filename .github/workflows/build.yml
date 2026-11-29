@@ -26,6 +26,12 @@ jobs:
 
       - uses: android-actions/setup-android@v3
 
+      - name: Chiave di prova stabile
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: agenda-debug-keystore-v1
+
       - name: Prepara l'app
         run: |
           npm ci
@@ -36,7 +42,7 @@ jobs:
         env:
           KEYSTORE_B64: ${{ secrets.AGENDA_KEYSTORE_B64 }}
         run: |
-          if [ -z "$KEYSTORE_B64" ]; then echo "Manca il segreto AGENDA_KEYSTORE_B64" && exit 1; fi
+          if [ -z "$KEYSTORE_B64" ]; then echo "Nessuna chiave di firma: uso la chiave di prova salvata in cache"; exit 0; fi
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/agenda.keystore"
           echo "AGENDA_KEYSTORE=$RUNNER_TEMP/agenda.keystore" >> "$GITHUB_ENV"
 
@@ -47,8 +53,13 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon -PversionCode=$VERSION_CODE
-          cp app/build/outputs/apk/release/app-release.apk ../Agenda.apk
+          if [ -n "$AGENDA_KEYSTORE" ]; then
+            ./gradlew assembleRelease --no-daemon -PversionCode=$VERSION_CODE
+            cp app/build/outputs/apk/release/app-release.apk ../Agenda.apk
+          else
+            ./gradlew assembleDebug --no-daemon -PversionCode=$VERSION_CODE
+            cp app/build/outputs/apk/debug/app-debug.apk ../Agenda.apk
+          fi
 
       - name: Pubblica
         uses: softprops/action-gh-release@v2
