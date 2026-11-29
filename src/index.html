@@ -142,7 +142,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-size:14px;font-weight:600;color
 .k-oggi{--k:var(--acc)}.k-exp{--k:var(--k-mese)}.k-imp{--k:var(--k-sett)}.k-del{--k:var(--k-del)}.k-no{--k:var(--k-no)}.k-done{--k:var(--k-ok)}.k-snz{--k:var(--k-giorno)}.k-foto{--k:var(--k-foto)}.k-mic{--k:var(--k-mic)}.k-voice{--k:var(--k-sett)}.ib.k-voice svg{color:var(--k)}.ib.k-voice[aria-pressed=true]{background:var(--k);border-color:var(--k)}.ib.k-voice[aria-pressed=true] svg{color:#fff}.k-bell{--k:var(--k-bell)}
 .tabs button{display:inline-flex;align-items:center;gap:6px}.tabs button .ic{color:var(--k)}
 .tabs button[aria-pressed=true]{background:var(--k);color:#fff}.tabs button[aria-pressed=true] .ic{color:#fff}
-.ib.k-bell .ic,.ib.k-bell svg{color:var(--k)}.ib.k-bell.on{background:var(--k);color:#fff;border-color:var(--k)}.ib.k-bell.on svg{color:#fff}
+.cb.k-bell.on,.cb.k-voice[aria-pressed=true]{background:var(--k);color:#fff}.ib.k-bell .ic,.ib.k-bell svg{color:var(--k)}.ib.k-bell.on{background:var(--k);color:#fff;border-color:var(--k)}.ib.k-bell.on svg{color:#fff}
 .ib.k-oggi{background:var(--acc);border-color:var(--acc)}
 .cb{min-height:44px;border-radius:12px;border:2px solid var(--k);background:color-mix(in srgb,var(--k) 12%,var(--bg));color:var(--k);padding:0 14px;font-weight:700;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 .cb:hover{background:var(--k);color:#fff}
@@ -162,6 +162,14 @@ fieldset{border:0;padding:0;margin:0}legend{font-size:14px;font-weight:600;color
 .talk.rec{animation:pulse 1.2s infinite;background:var(--acc)}
 #ans{margin-top:10px;padding:14px;border-radius:16px;background:var(--paper);border:2px solid var(--k-mese)}
 #ans h4{margin:0 0 8px;color:var(--ink);font-size:16px}#ans .btns{margin-top:10px}
+.main2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.main2 .talk{margin:0}
+.addbig{display:flex;align-items:center;gap:14px;border:0;border-radius:18px;background:var(--acc);color:#fff;padding:14px 18px;text-align:left;min-height:72px}
+.addbig .ic{width:36px;height:36px;flex:none;background:#ffffff2e;border-radius:50%;padding:7px;box-sizing:content-box}.addbig span{display:flex;flex-direction:column}.addbig b{font-size:20px}.addbig small{font-size:13px;opacity:.9}
+#cmd{margin-top:10px}.linkb{border:0;background:none;color:var(--mute);text-decoration:underline;font-size:14px;min-height:36px;padding:0}
+.chooser{gap:12px}.bigc{display:flex;align-items:center;gap:14px;border:0;border-radius:16px;color:#fff;padding:16px;text-align:left;min-height:76px}
+.bigc .ic{width:30px;height:30px;flex:none}.bigc span{display:flex;flex-direction:column}.bigc b{font-size:20px}.bigc small{font-size:14px;opacity:.92}
+.cb svg{width:20px;height:20px;flex:none}#new{display:none!important}.sheet .quick .q-cam{flex-direction:row;color:#fff;font-size:16px}.more2 summary{font-weight:700;color:var(--ink)}.more2 .quick{padding-top:4px}
+@media(max-width:600px){.main2 .talk,.addbig{padding:12px;gap:10px;min-height:64px}.main2 .talk .ic,.addbig .ic{width:26px;height:26px;padding:6px}.main2 b{font-size:18px}.main2 small{display:none}}
 .fab{display:none;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:32px;line-height:1;box-shadow:0 6px 18px #0004;z-index:10}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;z-index:30;max-width:calc(100% - 32px)}
 .toast[hidden]{display:none}.toast button{border:0;background:none;color:var(--acc);font-weight:700;min-height:36px}
@@ -182,8 +190,6 @@ fieldset{border:0;padding:0;margin:0}legend{font-size:14px;font-weight:600;color
  <div class="top">
   <div><div class="brand">La tua agenda</div><h1 id="today"></h1></div>
   <div class="tools">
-   <button class="ib k-bell" id="bell" title="Avvisi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9M10 20a2 2 0 0 0 4 0"/></svg><span id="bellt">Attiva avvisi</span></button>
-   <button class="ib k-voice" id="voice" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span id="voicet">Voce attiva</span></button>
    <button class="pri hidem" id="new"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Nuovo</button>
   </div>
  </div>
@@ -199,14 +205,19 @@ fieldset{border:0;padding:0;margin:0}legend{font-size:14px;font-weight:600;color
   </div>
  </div>
 </header>
-<div class="cmdw"><button type="button" class="talk" id="mic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span><b id="talkt">Tocca e parla</b><small>«Inserisci appuntamento domani alle 10» · «Cosa ho domani?» · «Sposta l'appuntamento di domenica alle 15»</small></span></button><form class="cmd" id="cmd"><input id="cmdi" autocomplete="off" enterkeyhint="go" placeholder="Scrivi o detta: domani alle 10 dentista"><button class="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>Vai</button></form><div class="quick"><button type="button" data-qt="app" class="q-app"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Appuntamento</button><button type="button" data-qt="sca" class="q-sca"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Scadenza</button><button type="button" data-qt="lav" class="q-lav"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Lavoro</button><button type="button" data-qt="todo" class="q-todo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Da fare</button><button type="button" class="q-cam" id="camb"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Leggi da foto</button><button type="button" data-qn="1" class="q-note"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Nota</button></div><div id="ans" hidden></div><p class="small" id="cmdh">Esempi: «venerdì scadenza bolletta luce», «sposta il dentista a giovedì alle 11», «nota: chiamare Marco».</p></div>
+<div class="cmdw"><div class="main2"><button type="button" class="talk" id="mic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span><b id="talkt">Parla</b><small>Di' cosa inserire o chiedere</small></span></button><button type="button" class="addbig" id="addb"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span><b>Aggiungi</b><small>Appuntamento o cosa da fare</small></span></button></div><form class="cmd" id="cmd" hidden><input id="cmdi" autocomplete="off" enterkeyhint="go" placeholder="Scrivi o detta: domani alle 10 dentista"><button class="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>Vai</button></form><div id="ans" hidden></div><p class="small" id="cmdh"><button type="button" class="linkb" id="typeb">oppure scrivi un comando</button></p></div>
+<div class="ov" id="ovc" hidden><div class="sheet chooser"><h2>Cosa vuoi aggiungere?</h2>
+<button type="button" data-qt="app" class="bigc q-app"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span><b>Appuntamento</b><small>Con giorno e ora: ti avviso prima</small></span></button>
+<button type="button" data-qt="todo" class="bigc q-todo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12.5l3 3 5-6"/></svg><span><b>Cosa da fare</b><small>Anche senza data: va nella lista</small></span></button>
+<details class="more2"><summary>Altro</summary><div class="quick"><button type="button" data-qt="sca" class="q-sca"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Scadenza</button><button type="button" data-qt="lav" class="q-lav"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Lavoro</button><button type="button" data-qn="1" class="q-note"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Nota</button><button type="button" class="q-cam" id="camb"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Leggi da foto</button></div></details>
+<button type="button" class="cb k-no" id="ovcx">Annulla</button></div></div>
 <div id="briefw"></div><div id="alerts" aria-live="polite"></div>
 <main class="wrap" id="wrap">
  <section id="view"></section>
  <aside id="side">
   <div class="card" id="soon"></div>
   <div class="card">
-   <h3>Avvisi e dati</h3>
+   <h3>Impostazioni e dati</h3><div class="btns" style="margin:0 0 10px"><button class="cb k-bell" id="bell" title="Avvisi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9M10 20a2 2 0 0 0 4 0"/></svg><span id="bellt">Attiva avvisi</span></button><button class="cb k-voice" id="voice" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span id="voicet">Voce attiva</span></button></div>
    <div class="legend" id="legend"></div>
    <p class="small" id="notest">Gli avvisi arrivano come notifiche del telefono anche ad app chiusa e schermo bloccato. Dalla notifica puoi toccare Fatto o Rimanda.</p>
    <p class="small" id="sync">Dati salvati solo su questo telefono.</p>
@@ -449,7 +460,10 @@ function go(n){if(view==='mese')cur=new Date(cur.getFullYear(),cur.getMonth()+n,
 function setView(v){view=v;try{history.replaceState(null,'','#'+v)}catch(e){location.hash=v}render()}
 $('#prev').onclick=()=>go(-1);$('#next').onclick=()=>go(1);$('#tod').onclick=()=>{cur=pd(today());render()};
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b)setView(b.dataset.v)};
-$('#new').onclick=$('#fab').onclick=()=>view==='note'?openNote(null):openForm(null,{date:view==='elenco'?today():ymd(cur)});
+const openChooser=()=>{$('#ovc').hidden=false};
+$('#new').onclick=$('#fab').onclick=$('#addb').onclick=openChooser;
+$('#ovcx').onclick=()=>{$('#ovc').hidden=true};$('#ovc').addEventListener('click',e=>{if(e.target.id==='ovc'||e.target.closest('[data-qt],[data-qn],#camb'))$('#ovc').hidden=true});
+$('#typeb').onclick=()=>{$('#cmd').hidden=false;$('#typeb').hidden=true;$('#cmdi').focus()};
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h)&&h!==view){view=h;render()}});
 document.addEventListener('click',e=>{
  const c=e.target.closest('[data-chk]');if(c){toggle(c.dataset.chk,c.dataset.d);return}
@@ -466,10 +480,11 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
  if(!$('#ov').hidden){if(e.key==='Escape')closeForm();return}
  if(!$('#ovn').hidden){if(e.key==='Escape')closeNote();return}
+ if(!$('#ovc').hidden){if(e.key==='Escape')$('#ovc').hidden=true;return}
  if(e.target.matches('input,textarea,select'))return;
  if(e.key==='Enter'&&e.target.dataset.day){cur=pd(e.target.dataset.day);setView('giorno')}
  else if(e.key==='ArrowLeft'&&view!=='elenco')go(-1);else if(e.key==='ArrowRight'&&view!=='elenco')go(1);
- else if(e.key==='n'){e.preventDefault();view==='note'?openNote(null):openForm(null,{date:ymd(cur)})}
+ else if(e.key==='n'){e.preventDefault();openChooser()}
 });
 function addTodo(t){t=String(t||'').trim().replace(/^[:,\s]+/,'');if(!t)return null;const it=norm({id:newId(),type:'todo',title:cap(t),date:'',rem:[]});upsert(it);return it}
 document.addEventListener('submit',e=>{if(e.target.id==='tadd'){e.preventDefault();const i=$('#tai');if(addTodo(i.value)){i.value='';setTimeout(()=>$('#tai')?.focus(),0)}}});
@@ -495,10 +510,10 @@ function speak(t,force){if(!voiceOn&&!force)return;t=String(t).slice(0,3900);
  if(native&&NT.TextToSpeech){NT.TextToSpeech.stop().catch(()=>{}).finally(()=>NT.TextToSpeech.speak({text:t,lang:'it-IT',rate:1,pitch:1,volume:1,category:'ambient'}).catch(()=>{}));return}
  try{if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';speechSynthesis.speak(u)}}catch(e){}}
 let listening=false;
-function setRec(on,auto){$('#mic').classList.toggle('rec',on&&auto);$('#nmic').classList.toggle('rec',on&&!auto);$('#talkt').textContent=on&&auto?'Ti ascolto… parla ora':'Tocca e parla';if(on&&auto)$('#cmdh').textContent='Ti ascolto…'}
+function setRec(on,auto){$('#mic').classList.toggle('rec',on&&auto);$('#nmic').classList.toggle('rec',on&&!auto);$('#talkt').textContent=on&&auto?'Ti ascolto… parla ora':'Parla';if(on&&auto)$('#cmdh').textContent='Ti ascolto…'}
 async function listen(target,auto){
  const SR=NT.SpeechRecognition;
- if(!native||!SR){target.focus();$('#cmdh').textContent='Tocca il microfono della tastiera, parla e poi premi Vai.';return}
+ if(!native||!SR){$('#cmd').hidden=false;target.focus();$('#cmdh').textContent='Tocca il microfono della tastiera, parla e poi premi Vai.';return}
  if(listening){SR.stop().catch(()=>{});return}
  try{
   const av=await SR.available();if(!av?.available){toast('Il riconoscimento vocale non è disponibile su questo telefono. Installa o aggiorna l\'app Google.');return}
@@ -779,7 +794,7 @@ function setSync(){$('#sync').textContent='Dati salvati solo su questo telefono.
   else{cur=pd(x.d||today());setView('giorno')}});
  NT.App.addListener('resume',()=>{render();tick();paintBell();resched()});
  NT.App.addListener('backButton',()=>{const lb=document.querySelector('.lightbox');
-  if(lb)lb.remove();else if(!$('#ov').hidden)closeForm();else if(!$('#ovn').hidden)closeNote();else if(!$('#ans').hidden)showAns('');else if(view!=='mese')setView('mese');else NT.App.minimizeApp()});
+  if(lb)lb.remove();else if(!$('#ov').hidden)closeForm();else if(!$('#ovn').hidden)closeNote();else if(!$('#ovc').hidden)$('#ovc').hidden=true;else if(!$('#ans').hidden)showAns('');else if(view!=='mese')setView('mese');else NT.App.minimizeApp()});
  $('#nmic').hidden=false;
  if((await permState())!=='granted')setTimeout(askPerm,1500);else{paintBell();resched()}
 })();
