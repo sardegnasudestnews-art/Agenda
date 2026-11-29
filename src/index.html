@@ -579,24 +579,32 @@ setTimeout(loadAV,800);
 function speak(t,force){if(!voiceOn&&!force)return;t=String(t).slice(0,3900);
  if(native&&NT.TextToSpeech){const o={text:t,lang:'it-IT',rate:1,pitch:1.05,volume:1,category:'ambient'};const vi=pickAV();if(vi!==undefined)o.voice=vi;NT.TextToSpeech.stop().catch(()=>{}).finally(()=>NT.TextToSpeech.speak(o).catch(()=>{}));return}
  try{if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';speechSynthesis.speak(u)}}catch(e){}}
-let listening=false;
-function setRec(on,auto){$('#mic').classList.toggle('rec',on&&auto);$('#nmic').classList.toggle('rec',on&&!auto);$('#talkt').textContent=on&&auto?'Ti ascolto… parla ora':'Parla';if(on&&auto)$('#cmdh').textContent='Ti ascolto…'}
+let listening=false,stopReq=false;
+function setRec(on,auto,heard){$('#mic').classList.toggle('rec',on&&auto);$('#nmic').classList.toggle('rec',on&&!auto);$('#talkt').textContent=on&&auto?'Ti ascolto… tocca qui quando hai finito':'Parla';if(on&&auto)$('#cmdh').textContent=heard?'Ho sentito: «'+heard+'» … continua pure, oppure tocca il pulsante per finire.':'Ti ascolto… parla con calma, poi tocca il pulsante rosa per finire.'}
 async function listen(target,auto){
  const SR=NT.SpeechRecognition;
  if(!native||!SR){$('#cmd').hidden=false;target.focus();$('#cmdh').textContent='Tocca il microfono della tastiera, parla e poi premi Vai.';return}
- if(listening){SR.stop().catch(()=>{});return}
+ if(listening){stopReq=true;SR.stop().catch(()=>{});return}
  try{
   const av=await SR.available();if(!av?.available){toast('Il riconoscimento vocale non è disponibile su questo telefono. Installa o aggiorna l\'app Google.');return}
   let p=await SR.checkPermissions();if(p.speechRecognition!=='granted')p=await SR.requestPermissions();
   if(p.speechRecognition!=='granted'){toast('Serve il permesso del microfono.');return}
   try{await NT.TextToSpeech?.stop()}catch(e){}
-  listening=true;setRec(true,auto);
-  const r=await SR.start({language:'it-IT',maxResults:1,prompt:'Parla ora',popup:false,partialResults:false});
-  const text=String((r?.matches||[])[0]||'').trim();
-  listening=false;setRec(false,auto);
+  listening=true;stopReq=false;setRec(true,auto);
+  const parts=[];let empty=0;const t0=Date.now();
+  // Keep listening across pauses: Android ends a round at the first silence, so start a new round
+  // until the user taps again, stays silent twice in a row, or 60 seconds pass.
+  for(let round=0;round<8&&!stopReq&&Date.now()-t0<60000;round++){if(round)await new Promise(r=>setTimeout(r,200));
+   let txt='';
+   try{const r=await SR.start({language:'it-IT',maxResults:1,prompt:'Parla ora',popup:false,partialResults:false});txt=String((r?.matches||[])[0]||'').trim()}
+   catch(e){txt=''}
+   if(txt){parts.push(txt);empty=0;setRec(true,auto,parts.join(' '))}else{empty++;if(parts.length&&empty>=1)break;if(empty>=2)break}
+  }
+  listening=false;stopReq=false;setRec(false,auto);
+  const text=parts.join(' ').replace(/\s+/g,' ').trim();
   if(!text){$('#cmdh').textContent='Non ho sentito nulla. Riprova.';return}
   if(auto){target.value=text;runCmd(text)}else{target.value=(target.value?target.value.replace(/\s*$/,' '):'')+text}
- }catch(e){listening=false;setRec(false,auto);$('#cmdh').textContent='Non ho capito bene. Riprova parlando vicino al telefono.'}
+ }catch(e){listening=false;stopReq=false;setRec(false,auto);$('#cmdh').textContent='Non ho capito bene. Riprova parlando vicino al telefono.'}
 }
 $('#mic').onclick=()=>listen($('#cmdi'),true);
 $('#nmic').onclick=()=>listen($('#nt'),false);
@@ -635,24 +643,27 @@ function queryParse(t){
  if(/^\s*(aggiungi|inserisci|metti|segna|crea|nuovo|nuova|sposta|spostiamo|cambia|modifica|cancella|elimina|togli|rimuovi|rinvia|rimanda|anticipa|posticipa|nota|appunto|annota|scrivi|avvisami)\b/.test(raw))return null;
  if(findTimes(low).length)return null;
  const qw=/\b(mi dici|dimmi|dici|sai dirmi|puoi dirmi|leggi|leggimi|elenca|elencami|fammi vedere|fammi sapere|mostrami|ricordami|quali|quanti|quante|cosa|che cosa|cos'|che c'è|c'è qualcosa|ci sono|sono libero|sono impegnato|ho qualcosa|ho da fare|ho niente|ho nulla|devo fare|programma|in agenda|agenda|fai vedere|fa vedere|mostra)\b/.test(low)||/\b(ho|abbiamo|che|quali|quanti|quante)\s+(degli |gli |delle |le |dei |qualche |un |una )?(appuntament|impegn|scadenz|visit)/.test(low)||/\?\s*$/.test(t);
- if(!qw)return null;
+ const nounQ=/\b(appuntamenti|impegni|scadenze)\b/.test(low)||/\bprossim[oaie] (appuntament|impegn|scadenz|visit)/.test(low)||/\b(quando|qual è|qual'è|quale|quali)\b.*\b(appuntament|impegn|scadenz)/.test(low)||/\b(in programma|in agenda)\b/.test(low);
+ if(!qw&&!nounQ)return null;
  const base=new Date();let from='',to='',m;
  const nw={due:2,tre:3,quattro:4,cinque:5,sei:6,sette:7,otto:8,nove:9,dieci:10,quindici:15,venti:20,trenta:30};
  if(m=low.match(/\bprossim[ie] (\d+|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|quindici|venti|trenta) giorni\b/)){const n=/\d/.test(m[1])?+m[1]:nw[m[1]];from=today();to=ymd(addD(base,Math.min(60,n)))}
  else if(/\bprossimi giorni\b|\bnei giorni prossimi\b|\bi prossimi\b|\bin arrivo\b|\bprossimamente\b/.test(low)){from=today();to=ymd(addD(base,7))}
  else if(/\b(settimana prossima|prossima settimana)\b/.test(low)){const mo=mondayOf(addD(base,7));from=ymd(mo);to=ymd(addD(mo,6))}
  else if(/\b(fine settimana|weekend|week end)\b/.test(low)){let d=(6-base.getDay()+7)%7;if(base.getDay()===0)d=-1;const sa=addD(base,d);from=ymd(sa)<today()?today():ymd(sa);to=ymd(addD(sa,1))}
- else if(/\b(questa settimana|in settimana|settimana)\b/.test(low)){from=today();to=ymd(addD(mondayOf(base),6));if(to<from)to=from}
+ else if(/\b(questa settimana|in settimana|settimana)\b/.test(low)){from=today();to=ymd(addD(mondayOf(base),6));if(to<ymd(addD(base,2)))to=ymd(addD(base,6))}
  else if(/\b(mese prossimo|prossimo mese)\b/.test(low)){const a=new Date(base.getFullYear(),base.getMonth()+1,1);from=ymd(a);to=ymd(new Date(a.getFullYear(),a.getMonth()+1,0))}
  else if(/\b(questo mese|nel mese|mese)\b/.test(low)){from=today();to=ymd(new Date(base.getFullYear(),base.getMonth()+1,0))}
  else if(m=low.match(/\b(?:tra|fra) (\d+|due|tre|quattro|cinque|sei|sette|dieci|quindici) giorni\b/)){const n=/\d/.test(m[1])?+m[1]:nw[m[1]];from=to=ymd(addD(base,n))}
  else{const ds=findDates(low);if(ds.length){from=ds[0].date;to=ds.length>1&&/\b(da|dal)\b.*\b(a|al|fino a|fino al)\b/.test(low)?ds[ds.length-1].date:from;if(to<from)to=from}}
  const ty0=typesIn(low);
  const hasType=ty0.length||/\b(impegn|appuntament|scadenz|lavor|visit)/.test(low);
- if(!from&&(/\b(in ordine|tutti|elenco|schermata)\b/.test(low)||!/appuntament|impegn|scadenz|visit|lavor/.test(low)))return null;
+ if(!from&&(/\b(in ordine|tutti|elenco|schermata|mostrami|mostra|fammi vedere|fai vedere|fa vedere|apri|vedere|visualizza)\b/.test(low)||!/appuntament|impegn|scadenz|visit|lavor|in programma|in agenda/.test(low)))return null;
+ if(!from&&/\b(in programma|in agenda)\b/.test(low)&&!/appuntament|impegn|scadenz/.test(low)){from=today();to=ymd(addD(base,7))}
+ if(!from&&(/prossim/.test(low)||nounQ)){from=today();to=ymd(addD(base,30))}
  if(!from){if(!/\b(ho|abbiamo|c'è|ci sono|quali|quanti|quante|dimmi|mi dici|leggi|leggimi|elenca)\b/.test(low)||!hasType)return null;if(/cose da fare|lista/.test(low)&&!/appuntament|impegn|scadenz/.test(low))return null;from=today();to=ymd(addD(base,7))}
- let types=ty0.filter(x=>x!=='todo');if(/\bimpegn/.test(low))types=[];
- return{action:'query',from,to,types}}
+ let types=[];if(/scadenz|bollett|pagament/.test(low)&&!/appuntament|impegn/.test(low))types=['sca'];else if(/\blavor/.test(low)&&!/appuntament|impegn/.test(low))types=['lav'];
+ return{action:'query',from,to,types,word:/appuntament/.test(low)?'app':''}}
 function localParse0(t){
  const qp=queryParse(t);if(qp)return qp;
  const low=t.toLowerCase().replace(/[?!.]/g,' ');
@@ -700,7 +711,7 @@ function createParse(t){
  else if(/lavor|consegn|cliente|cantier|preventiv|fattur|progett/.test(low))type='lav';
  else if(/ricordami di|da fare|comprare|compra |devo |chiamare|telefonare|spesa/.test(low)&&!time)type='todo';
  let title=' '+t+' ';for(const c of cut)title=title.replace(new RegExp(c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'),' ');
- title=title.replace(/^\s*(aggiungi|inserisci|metti|segna|crea|nuovo|nuova|ricordami di|ricordami|ho|c'è|c'e)\s+/i,' ').replace(/^\s*(un |una |il |la |lo |l')?(appuntamento|scadenza|lavoro|impegno)\s*(con|dal|dalla|per|di)?\s+/i,' ').replace(/\s+(il|la|alle|di)\s*$/i,'').replace(/\s+/g,' ').trim();
+ title=title.replace(/(^|\s)(luned[iì]|marted[iì]|mercoled[iì]|gioved[iì]|venerd[iì]|sabato|domenica)(?=\s|$)/i,m=>date?' ':m).replace(/[\s,;:.\-]+$/,'').replace(/^\s*(aggiungi|inserisci|metti|segna|crea|nuovo|nuova|ricordami di|ricordami|ho|c'è|c'e)\s+/i,' ').replace(/^\s*(un |una |il |la |lo |l')?(appuntamento|scadenza|lavoro|impegno)\s*(con|dal|dalla|per|di)?\s+/i,' ').replace(/\s+(il|la|alle|di)\s*$/i,'').replace(/^\s*(dal|dalla|dallo|dai|dagli|dalle)\s+/i,' ').replace(/\s+/g,' ').trim();
  if(!title)title=TYPES[type].n;
  if(type==='todo'&&(date||time))type='app';
  if(!date&&type!=='todo')date=today();
@@ -780,9 +791,9 @@ function doQuery(r){
  if(from<=today()&&(!ty.length||ty.includes('todo')))L=[...overdue().filter(e=>!ty.length||ty.includes(e.it.type)),...L];
  const per=from===to?(from===today()?'Oggi':from===ymd(addD(new Date(),1))?'Domani':cap(fmt(pd(from),{weekday:'long',day:'numeric',month:'long'}))):'Dal '+fmt(pd(from),{day:'numeric',month:'long'})+' al '+fmt(pd(to),{day:'numeric',month:'long'});
  const dayName=d=>d===today()?'oggi':d===ymd(addD(new Date(),1))?'domani':d===ymd(addD(new Date(),2))?'dopodomani':fmt(pd(d),{weekday:'long',day:'numeric',month:'long'});
- const tw=ty.length===1&&ty[0]==='app'?['appuntamento','appuntamenti']:ty.length===1&&ty[0]==='sca'?['scadenza','scadenze']:['impegno','impegni'];
- const say1=e=>(e.it.time?'alle '+e.it.time.replace(/^0/,'').replace(':00','')+', ':'')+e.it.title+(ty.length===1?'':', '+TYPES[e.it.type].n.toLowerCase());
- let spoken;if(!L.length)spoken=(from===to?cap(dayName(from)):per)+' non hai '+tw[1]+'. Sei libero.';
+ const tw=(ty.length===1&&ty[0]==='app')||(!ty.length&&r.word==='app')?['appuntamento','appuntamenti']:ty.length===1&&ty[0]==='sca'?['scadenza','scadenze']:['impegno','impegni'];
+ const say1=e=>(e.it.time?'alle '+e.it.time.replace(/^0/,'').replace(':00','')+', ':'')+e.it.title+(ty.length===1||e.it.type==='app'?'':', '+TYPES[e.it.type].n.toLowerCase());
+ let spoken;if(!L.length){const nx=entries(ymd(addD(pd(to),1)),ymd(addD(pd(to),400))).filter(e=>!isDone(e.it,e.date)&&e.it.type!=='todo'&&(!ty.length||ty.includes(e.it.type)))[0];spoken=(from===to?cap(dayName(from)):per)+' non hai '+tw[1]+'.'+(nx?' Il prossimo è '+dayName(nx.date)+', '+say1(nx)+'.':' Sei libero.')}
  else if(from===to)spoken=cap(dayName(from))+' hai '+L.length+' '+tw[L.length===1?0:1]+'. '+L.slice(0,15).map(e=>cap(say1(e))).join('. ')+'.';
  else{const g=[];for(const e of L.slice(0,20)){const k=e.date<today()?'in ritardo':dayName(e.date);let x=g.find(y=>y.k===k);if(!x)g.push(x={k,L:[]});x.L.push(e)}
   spoken=per+' hai '+L.length+' '+tw[L.length===1?0:1]+'. '+g.map(x=>cap(x.k)+': '+x.L.map(say1).join('; ')).join('. ')+'.'}
