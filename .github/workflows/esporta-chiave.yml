@@ -27,8 +27,5 @@ jobs:
           openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in k.bin -out out/k.enc
           rm k.bin
           sha256sum ~/agenda-prova.keystore | cut -c1-16
-      - uses: actions/upload-artifact@v4
-        with:
-          name: chiave-cifrata
-          path: out
-          retention-days: 1
+          echo "KENC=$(base64 -w0 out/k.enc)"
+          echo "KSENC=$(base64 -w0 out/ks.enc)"
