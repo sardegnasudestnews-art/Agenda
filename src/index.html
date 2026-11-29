@@ -576,8 +576,8 @@ async function loadAV(){if(!native)return;try{aVoices=(await NT.TextToSpeech.get
  const L=aVoices.filter(v=>/^it/i.test(v.lang||'')).sort((a,b)=>isFem(b.name)-isFem(a.name));
  $('#vsel').innerHTML='<option value="auto">Automatica (donna)</option>'+L.map(v=>`<option value="${esc(v.name)}">${esc(vlabel(v.name))}</option>`).join('');$('#vsel').value=L.some(v=>v.name===vpref)?vpref:'auto'}
 setTimeout(loadAV,800);
-function speak(t,force){if(!voiceOn&&!force)return;t=String(t).slice(0,3900);
- if(native&&NT.TextToSpeech){const o={text:t,lang:'it-IT',rate:1,pitch:1.05,volume:1,category:'ambient'};const vi=pickAV();if(vi!==undefined)o.voice=vi;NT.TextToSpeech.stop().catch(()=>{}).finally(()=>NT.TextToSpeech.speak(o).catch(()=>{}));return}
+function speak(t,force){if(!voiceOn&&!force)return;t=String(t).slice(0,3900).replace(/\s+/g,' ').replace(/([.!?])[\s.]*\./g,'$1').replace(/\b(\p{L}+)(\s*[,.]?\s+\1\b)+/giu,'$1').trim();
+ if(native&&NT.TextToSpeech){const o={text:t,lang:'it-IT',rate:1,pitch:1.05,volume:1,category:'ambient'};const vi=pickAV();if(vi!==undefined)o.voice=vi;NT.TextToSpeech.speak(o).catch(()=>{});return}
  try{if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';speechSynthesis.speak(u)}}catch(e){}}
 let listening=false,stopReq=false;
 function setRec(on,auto,heard){$('#mic').classList.toggle('rec',on&&auto);$('#nmic').classList.toggle('rec',on&&!auto);$('#talkt').textContent=on&&auto?'Ti ascolto… tocca qui quando hai finito':'Parla';if(on&&auto)$('#cmdh').textContent=heard?'Ho sentito: «'+heard+'» … continua pure, oppure tocca il pulsante per finire.':'Ti ascolto… parla con calma, poi tocca il pulsante rosa per finire.'}
@@ -598,6 +598,7 @@ async function listen(target,auto){
    let txt='';
    try{const r=await SR.start({language:'it-IT',maxResults:1,prompt:'Parla ora',popup:false,partialResults:false});txt=String((r?.matches||[])[0]||'').trim()}
    catch(e){txt=''}
+   if(txt&&parts.length){const pw=parts.join(' ').toLowerCase().split(' ');let w=txt.split(' ');for(let k=Math.min(4,w.length,pw.length);k>0;k--){if(pw.slice(-k).join(' ')===w.slice(0,k).join(' ').toLowerCase()){w=w.slice(k);break}}txt=w.join(' ').trim();if(!txt){empty++;if(empty>=1)break;continue}}
    if(txt){parts.push(txt);empty=0;setRec(true,auto,parts.join(' '))}else{empty++;if(parts.length&&empty>=1)break;if(empty>=2)break}
   }
   listening=false;stopReq=false;setRec(false,auto);
@@ -622,7 +623,7 @@ function findDates(s){const out=[],base=new Date();let m;
  while(m=reN.exec(s)){const mo=/\d/.test(m[2])?+m[2]-1:MONTHS.indexOf(m[2]);if(mo<0||mo>11)continue;let d=new Date(base.getFullYear(),mo,+m[1]);if(ymd(d)<today())d=new Date(base.getFullYear()+1,mo,+m[1]);add(d,m.index,m[0].length)}
  return out.sort((a,b)=>a.i-b.i)}
 function findTimes(s){const out=[];let m;const re=/\b(?:alle ore|alle|ore|all')\s*(\d{1,2})(?:(?:[:.,]| e )(\d{2}|mezza|un quarto))?(?:\s*(di mattina|del mattino|di pomeriggio|del pomeriggio|di sera|della sera))?/g;
- while(m=re.exec(s)){let h=+m[1],mi=m[2]==='mezza'?30:m[2]==='un quarto'?15:m[2]?+m[2]:0;if(h>23||mi>59)continue;if(m[3]&&/pom|sera/.test(m[3])&&h<12)h+=12;else if(!m[3]&&h>=1&&h<=7)h+=12;out.push({time:pad(h)+':'+pad(mi),i:m.index})}
+ while(m=re.exec(s)){let h=+m[1],mi=m[2]==='mezza'?30:m[2]==='un quarto'?15:m[2]?+m[2]:0;if(h>23||mi>59)continue;if(m[3]&&/pom|sera/.test(m[3])&&h<12)h+=12;else if(!m[3]&&h>=1&&h<=6)h+=12;out.push({time:pad(h)+':'+pad(mi),i:m.index})}
  if(/mezzogiorno/.test(s))out.push({time:'12:00',i:s.indexOf('mezzogiorno')});return out}
 function typesIn(low){const t=[];if(/appuntament|visit|riunion/.test(low))t.push('app');if(/scadenz|bollett|pagament/.test(low))t.push('sca');if(/lavor/.test(low))t.push('lav');if(/cose da fare|da fare|attivit/.test(low))t.push('todo');return t}
 const NUMW={un:1,una:1,uno:1,due:2,tre:3,quattro:4,cinque:5,sei:6,dieci:10,quindici:15,venti:20,trenta:30,quaranta:40,quarantacinque:45};
@@ -634,7 +635,28 @@ function parseRem(t){const low=t.toLowerCase();let m;
  if(!(min>=0&&min<=60*24*32))return null;
  const rest=(t.slice(0,m.index)+' '+t.slice(m.index+m[0].length)).replace(/^\s*[,.:;]+|\s+[,.:;]+\s*$/g,' ').replace(/\s+/g,' ').trim();
  return{rem:[min],rest,start:low.slice(0,m.index).trim().length<3}}
-function localParse(t){const pr=parseRem(t);if(!pr)return localParse0(t);
+const NW={uno:1,due:2,tre:3,'tré':3,quattro:4,cinque:5,sei:6,sette:7,otto:8,nove:9,dieci:10,undici:11,dodici:12,tredici:13,quattordici:14,quindici:15,sedici:16,diciassette:17,diciotto:18,diciannove:19,venti:20,ventuno:21,ventidue:22,ventitre:23,'ventitré':23,ventiquattro:24,venticinque:25,ventisei:26,ventisette:27,ventotto:28,ventinove:29,trenta:30,trentuno:31,quaranta:40,quarantacinque:45,cinquanta:50,cinquantacinque:55,primo:1};
+const NWRE='(?:'+Object.keys(NW).sort((a,b)=>b.length-a.length).join('|')+')';
+const MONRE='(?:gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)';
+// Turn what the phone's speech recognition writes into a form the parser understands:
+// numbers in words, "per le 10", "h 10", "10 e 5", "dalle 10 alle 11", "domani sera alle 8".
+function normSpeech(t){let x=' '+String(t).replace(/\s+/g,' ')+' ';const n=w=>NW[w.toLowerCase()];
+ x=x.replace(/\b(all'|l')una\b/gi,"alle 1").replace(/\ball'(\d)/gi,'alle $1');
+ x=x.replace(new RegExp('\\b(alle ore|alle|ore|le|dalle|per le|entro le|verso le|sulle|verso|h|il|tra|fra|entro il|per il|dal|al)\\s+('+NWRE+')\\b','gi'),(m,a,w)=>a+' '+n(w));
+ x=x.replace(new RegExp('\\b('+NWRE+')\\s+(?=(?:di\\s+)?'+MONRE+'\\b|giorni\\b|settimane\\b|e mezza\\b|e un quarto\\b)','gi'),(m,w)=>n(w)+' ');
+ x=x.replace(new RegExp('(\\d)\\s+e\\s+('+NWRE+')\\b','gi'),(m,d,w)=>d+' e '+n(w));
+ x=x.replace(new RegExp('\\b('+NWRE+')\\s+(?=e\\s+(?:'+NWRE+'|mezza|un quarto|\\d)|meno\\s)','gi'),(m,w)=>n(w)+' ').replace(new RegExp('\\b(\\d{1,2}) meno ('+NWRE+'|un quarto)\\b','gi'),(m,h,w)=>{const q=/quarto/i.test(w)?15:n(w);let H=+h-1;if(H<0)H=23;return H+':'+pad(60-q)});
+ x=x.replace(new RegExp('(\\d)\\s+e\\s+('+NWRE+')\\b','gi'),(m,d,w)=>d+' e '+n(w));
+ const DW='(?:oggi|domani|dopodomani|stasera|stamattina|luned[iì]|marted[iì]|mercoled[iì]|gioved[iì]|venerd[iì]|sabato|domenica|prossim[oa])';
+ const NOTT='(?!\\s*(?:\\/|-|di\\s+)?(?:\\d|gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre|giorni|giorno|settimane|settimana|mesi|euro|€|persone|volte|minuti|ore\\b))';
+ x=x.replace(new RegExp('(^|[^\\w\\x27/])(?<!alle |ore |il |tra |fra |al |dal |entro il |per il |le |l\\x27)(\\d{1,2})(?:\\s?[:.]\\s?(\\d{2})|\\s+e\\s+(\\d{1,2}|mezza|un quarto))(?=[\\s,.]|$)'+NOTT,'gi'),(m,pre,h,a,b)=>+h>23?m:pre+'alle '+h+(a?':'+a:b?' e '+b:''));
+ x=x.replace(new RegExp('(\\b'+DW+'(?:\\s+(?:mattina|pomeriggio|sera))?)\\s+(\\d{1,2})(?=\\s)'+NOTT,'gi'),(m,d,h)=>+h>23?m:d+' alle '+h);
+ x=x.replace(/\b(?:h|per le|entro le|verso le|sulle|verso le ore)\s*(\d{1,2})\b/gi,'alle $1').replace(/(^|[^\w'])le (\d{1,2})(?=[\s:.,]|$)/gi,'$1alle $2');
+ x=x.replace(/\balle (\d{1,2}) e (\d)(?!\d)/gi,(m,h,mi)=>'alle '+h+':0'+mi).replace(/\balle (\d{1,2})\s?(?:e|:|\.|,)\s?(\d{2})\b/gi,'alle $1:$2');
+ x=x.replace(/\bdalle (\d{1,2}(?::\d{2})?)\s+(?:alle|fino alle|a)\s+(\d{1,2}(?::\d{2})?)\b/gi,'alle $1 finoalle $2');
+ x=x.replace(/(\d)\s*(?:del mattino|di mattina)\b/gi,'$1 di mattina');
+ return x.replace(/\s+/g,' ').trim()}
+function localParse(t){t=normSpeech(t);const pr=parseRem(t);if(!pr)return localParse0(t);
  const rest=pr.rest.replace(/^\s*(?:,|e|per|del|della|dello|dell'|al|alla|all')\s+/i,'');
  if(pr.start&&!findTimes(rest.toLowerCase()).length&&!/^\s*(aggiungi|inserisci|metti|segna|crea|nuovo|nuova|ho)\b/i.test(rest)){const r=localParse0('modifica '+rest);if(r.action==='update'){r.item={rem:pr.rem};return r}}
  const r=localParse0(rest||t);if((r.action==='create'||r.action==='update')&&r.item&&r.item.type!=='todo')r.item.rem=pr.rem;return r}
@@ -693,7 +715,7 @@ function createParse(t){
  const low=t.toLowerCase();let m0;
  if((m0=low.match(/^\s*(?:aggiungi|metti|scrivi|inserisci)?\s*(?:alla|nella|in)?\s*lista(?: della spesa| delle cose da fare| cose da fare)?\s*[:,]?\s*/))&&m0[0].includes('lista'))return{action:'todo_list',text:t.slice(m0[0].length)};
  if(/^\s*(nota|appunto|annota|scrivi)\b/.test(low))return{action:'note',text:t.replace(/^\s*(nota|appunto|annota|scrivi)[:,]?\s*(che\s+)?/i,'')};
- let s=' '+low+' ',date='',time='',m;const base=new Date(),cut=[];
+ let s=' '+low+' ',date='',time='',endT='',m;const base=new Date(),cut=[];
  const take=x=>{cut.push(x)};
  if(m=s.match(/\s(dopodomani)\s/)){date=ymd(addD(base,2));take(m[1])}
  else if(m=s.match(/\s(domani)\s/)){date=ymd(addD(base,1));take(m[1])}
@@ -705,17 +727,20 @@ function createParse(t){
  if(!date)for(let i=0;i<7;i++){const re=new RegExp('\\s((?:il |la |questo |questa |prossimo |prossima )?'+DAYS[i]+'[a-zìi]*(?: prossim[ao])?)\\s');if(m=s.match(re)){let diff=(i-base.getDay()+7)%7||7;date=ymd(addD(base,diff));take(m[1]);break}}
  if(m=s.match(/\s((?:alle ore|alle|ore|all'|a mezzogiorno|mezzogiorno)\s*(\d{1,2})?(?:[:.,]| e )?(\d{2}|mezza|un quarto)?(?:\s*(di mattina|del mattino|di pomeriggio|del pomeriggio|di sera|della sera))?)/)){
   let h=m[2]!==undefined?+m[2]:(/mezzogiorno/.test(m[1])?12:NaN);let mi=m[3]==='mezza'?30:m[3]==='un quarto'?15:m[3]?+m[3]:0;
-  if(!isNaN(h)&&h<24&&mi<60){if(m[4]&&/pom|sera/.test(m[4])&&h<12)h+=12;else if(!m[4]&&h>=1&&h<=7)h+=12;time=pad(h)+':'+pad(mi);take(m[1].trim())}}
+  if(!isNaN(h)&&h<24&&mi<60){if(m[4]&&/pom|sera/.test(m[4])&&h<12)h+=12;else if(!m[4]&&h>=1&&h<=6)h+=12;time=pad(h)+':'+pad(mi);take(m[1].trim())}}
+ if(m=s.match(/\sfinoalle (\d{1,2})(?::(\d{2}))?/)){let h=+m[1];const mi=m[2]?+m[2]:0;if(time&&h<+time.slice(0,2)&&h<12)h+=12;if(h<24&&mi<60)endT=pad(h)+':'+pad(mi);take(m[0].trim())}
+ if(m=s.match(/\s((?:di |del |nel |in )?(pomeriggio|sera|stasera|mattina|mattino|stamattina|notte))(?=\s)/)){if(time){let h=+time.slice(0,2);const mi=time.slice(3);if(/pom|sera|notte/.test(m[2])&&h<12)h+=12;if(/matt/.test(m[2])&&h>12&&h-12<=7&&!/\b1[3-9]|2\d/.test(low))h-=12;time=pad(h)+':'+mi}if(m[2]!=='stasera'&&m[2]!=='stamattina')take(m[1])}
+ if(!date&&(m=s.match(/\s((?:il |per il |entro il |l')(\d{1,2}))(?=\s)(?!\s*(?:\/|-|di\s+)?(?:\d|gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre))/))){const dd=+m[2];if(dd>=1&&dd<=31){let d=new Date(base.getFullYear(),base.getMonth(),dd);if(ymd(d)<today())d=new Date(base.getFullYear(),base.getMonth()+1,dd);date=ymd(d);take(m[1])}}
  let type='app';
  if(/scadenz|scade|bollett|pagar|pagament|rata|bollo|tass|f24|imu|tari|rinnov|assicuraz/.test(low))type='sca';
- else if(/lavor|consegn|cliente|cantier|preventiv|fattur|progett/.test(low))type='lav';
+ else if(/lavor|consegn|cliente|cantier|preventiv|fattur|progett/.test(low.replace(/\b(a|al|dal|in) lavoro\b/g,'')))type='lav';
  else if(/ricordami di|da fare|comprare|compra |devo |chiamare|telefonare|spesa/.test(low)&&!time)type='todo';
  let title=' '+t+' ';for(const c of cut)title=title.replace(new RegExp(c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'),' ');
  title=title.replace(/(^|\s)(luned[iì]|marted[iì]|mercoled[iì]|gioved[iì]|venerd[iì]|sabato|domenica)(?=\s|$)/i,m=>date?' ':m).replace(/[\s,;:.\-]+$/,'').replace(/^\s*(aggiungi|inserisci|metti|segna|crea|nuovo|nuova|ricordami di|ricordami|ho|c'è|c'e)\s+/i,' ').replace(/^\s*(un |una |il |la |lo |l')?(appuntamento|scadenza|lavoro|impegno)\s*(con|dal|dalla|per|di)?\s+/i,' ').replace(/\s+(il|la|alle|di)\s*$/i,'').replace(/^\s*(dal|dalla|dallo|dai|dagli|dalle)\s+/i,' ').replace(/\s+/g,' ').trim();
  if(!title)title=TYPES[type].n;
  if(type==='todo'&&(date||time))type='app';
  if(!date&&type!=='todo')date=today();
- return{action:'create',item:{type,title:cap(title),date,time}};
+ const item={type,title:cap(title),date,time};if(endT)item.end=endT;return{action:'create',item};
 }
 function cmdPrompt(text){
  const t=today(),wd=fmt(new Date(),{weekday:'long'}),from=ymd(addD(new Date(),-30)),to=ymd(addD(new Date(),120));
@@ -731,7 +756,7 @@ ${N||'(nessuna)'}
 Tipi: app=appuntamento, sca=scadenza (bollette, pagamenti, rinnovi), lav=lavoro, todo=cosa da fare.
 Rispondi SOLO con un oggetto JSON:
 {"action":"create|update|done|delete|note|note_edit|query|todo_list|todo_query|show_app|unknown","id":"id esistente per update/done/delete/note_edit","ids":["più id candidati se non è chiaro quale impegno intende"],"from":"YYYY-MM-DD per query","to":"YYYY-MM-DD per query","types":["app|sca|lav|todo, vuoto = tutti, per query"],"date":"YYYY-MM-DD, solo per done su impegni ripetuti","item":{"type":"app|sca|lav|todo","title":"titolo breve con iniziale maiuscola","date":"YYYY-MM-DD o vuoto","time":"HH:MM o vuoto","end":"HH:MM o vuoto","rep":"|d|w|m|y","rem":[minuti di preavviso],"notes":"","pr":0|1|2},"text":"testo completo della nota per note/note_edit","reply":"breve conferma in italiano"}
-Per update metti in item solo i campi da cambiare (es. «spostiamo l'orario dell'appuntamento di domenica prossima alle 15» = update dell'appuntamento di quella domenica con time 15:00); se più impegni corrispondono, usa ids con tutti i candidati e non id. Domande come «cosa ho domani», «ricordami appuntamenti e cose da fare domani» sono query: from/to sono il periodo richiesto. «Ricordami di fare X» invece è create. «Mi dici le cose da fare?», «cosa devo fare?», «leggimi la lista» (senza una data) sono todo_query. «Mostrami gli appuntamenti» senza data è show_app. «Aggiungi alla lista: X, Y» è todo_list con text = le voci separate da virgola (cose da fare senza data). Includi rem solo se l'utente chiede un preavviso (es. «avvisami 2 ore prima» = rem [120]; «avvisami 2 ore prima dell'appuntamento dal dentista» = update di quell'appuntamento con item {"rem":[120]}; «senza avviso» = rem []). Ore senza indicazione tra 1 e 7 sono del pomeriggio. Se il comando non è chiaro usa "unknown" e spiega in reply.`;
+Per update metti in item solo i campi da cambiare (es. «spostiamo l'orario dell'appuntamento di domenica prossima alle 15» = update dell'appuntamento di quella domenica con time 15:00); se più impegni corrispondono, usa ids con tutti i candidati e non id. Domande come «cosa ho domani», «ricordami appuntamenti e cose da fare domani» sono query: from/to sono il periodo richiesto. «Ricordami di fare X» invece è create. «Mi dici le cose da fare?», «cosa devo fare?», «leggimi la lista» (senza una data) sono todo_query. «Mostrami gli appuntamenti» senza data è show_app. «Aggiungi alla lista: X, Y» è todo_list con text = le voci separate da virgola (cose da fare senza data). Includi rem solo se l'utente chiede un preavviso (es. «avvisami 2 ore prima» = rem [120]; «avvisami 2 ore prima dell'appuntamento dal dentista» = update di quell'appuntamento con item {"rem":[120]}; «senza avviso» = rem []). Ore senza indicazione tra 1 e 6 sono del pomeriggio, le 7 e le 8 del mattino salvo «sera». Se il comando non è chiaro usa "unknown" e spiega in reply.`;
 }
 async function runCmd(text){
  if(!text)return;const h=$('#cmdh');h.textContent='Sto capendo…';
