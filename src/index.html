@@ -17,7 +17,7 @@
 --line:light-dark(#e1e3ee,#2a2f52);--band:light-dark(#23307a,#1a2160);--bandink:#fff;--acc:light-dark(#e8432a,#ff6a4d);
 --t-app:light-dark(#2f63d6,#6f9bff);--t-sca:light-dark(#d1302a,#ff6b63);--t-lav:light-dark(#b26a00,#f0a63a);--t-todo:light-dark(#7a4fc9,#b18cff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}.fotol{width:100%;justify-content:center;margin:10px 0 4px;min-height:48px;font-size:1rem}.remh{margin:.5rem 0 0;font-size:.95rem;color:var(--mute)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}.fotol{width:100%;justify-content:center;margin:10px 0 4px;min-height:48px;font-size:1rem}.shd{position:sticky;top:-20px;z-index:3;margin:-20px -20px 0;padding:14px 20px 12px;background:var(--bg);border-bottom:1px solid color-mix(in srgb,var(--ink) 12%,transparent);display:flex;align-items:center;gap:8px;flex-wrap:wrap}.shd h2{flex:1;margin:0;min-width:0}.shb{display:flex;gap:8px;margin-left:auto}.shb .ok{min-width:96px;justify-content:center}.xtop{position:sticky;top:0;z-index:3;background:inherit;padding:8px 0;margin-bottom:8px}#ans{background-clip:padding-box}.remh{margin:.5rem 0 0;font-size:.95rem;color:var(--mute)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -246,7 +246,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 
 <div class="ov" id="ov" hidden>
  <form class="sheet" id="f" novalidate>
-  <h2 id="fh">Nuovo</h2>
+  <div class="shd"><h2 id="fh">Nuovo</h2><span class="shb"><button type="button" class="cb k-no" id="fx"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Annulla</button><button class="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Salva</button></span></div>
   <div class="seg seg2" id="ftype"></div>
   <div class="seg seg3" id="fcat"></div>
   <label>Titolo<input id="ft" maxlength="140" autocomplete="off" placeholder="Es. Dentista, Pagare bolletta, Comprare il latte"></label>
@@ -258,14 +258,14 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   <label>Note<textarea id="fn" rows="3" maxlength="2000"></textarea></label>
   <fieldset id="fatt" hidden><legend>Foto e documenti</legend><div class="att" id="fat"></div><button type="button" class="cb k-foto" id="fphoto"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Aggiungi foto</button></fieldset>
   <a class="gcal" id="gcal" target="_blank" rel="noopener" hidden>Aggiungi anche a Google Calendar</a>
-  <div class="acts"><button type="button" class="cb k-sett" id="fread"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>Leggi</button><button type="button" class="cb k-del" id="fdel"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Elimina</span></button><span></span><button type="button" class="cb k-no" id="fx"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Annulla</button><button class="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Salva</button></div>
+  <div class="acts"><button type="button" class="cb k-sett" id="fread"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>Leggi</button><button type="button" class="cb k-del" id="fdel"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Elimina</span></button><span></span></div>
  </form>
 </div>
 <div class="ov" id="ovn" hidden>
  <form class="sheet" id="fnote" novalidate>
-  <h2 id="nh">Nota</h2>
+  <div class="shd"><h2 id="nh">Nota</h2><span class="shb"><button type="button" class="cb k-no" id="nx"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Annulla</button><button class="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Salva</button></span></div>
   <textarea id="nt" rows="9" maxlength="8000" placeholder="Scrivi qui i tuoi appunti"></textarea>
-  <div class="acts"><button type="button" class="mic k-mic" id="nmic" hidden aria-label="Detta la nota"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="button" class="cb k-sett" id="nread"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>Leggi</button><button type="button" class="cb k-del" id="ndel"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Elimina</span></button><span></span><button type="button" class="cb k-no" id="nx"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Annulla</button><button class="ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Salva</button></div>
+  <div class="acts"><button type="button" class="mic k-mic" id="nmic" hidden aria-label="Detta la nota"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="button" class="cb k-sett" id="nread"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>Leggi</button><button type="button" class="cb k-del" id="ndel"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Elimina</span></button><span></span></div>
  </form>
 </div>
 <div class="toast" id="toast" hidden><span id="toastt"></span><button id="toastb" hidden>Annulla</button></div>
@@ -611,10 +611,34 @@ function localParse(t){const pr=parseRem(t);if(!pr)return localParse0(t);
  const rest=pr.rest.replace(/^\s*(?:,|e|per|del|della|dello|dell'|al|alla|all')\s+/i,'');
  if(pr.start&&!findTimes(rest.toLowerCase()).length&&!/^\s*(aggiungi|inserisci|metti|segna|crea|nuovo|nuova|ho)\b/i.test(rest)){const r=localParse0('modifica '+rest);if(r.action==='update'){r.item={rem:pr.rem};return r}}
  const r=localParse0(rest||t);if((r.action==='create'||r.action==='update')&&r.item&&r.item.type!=='todo')r.item.rem=pr.rem;return r}
+function queryParse(t){
+ const raw=t.toLowerCase(),low=' '+raw.replace(/[?!.,;]/g,' ').replace(/\s+/g,' ')+' ';
+ if(/^\s*(aggiungi|inserisci|metti|segna|crea|nuovo|nuova|sposta|spostiamo|cambia|modifica|cancella|elimina|togli|rimuovi|rinvia|rimanda|anticipa|posticipa|nota|appunto|annota|scrivi|avvisami)\b/.test(raw))return null;
+ if(findTimes(low).length)return null;
+ const qw=/\b(mi dici|dimmi|dici|sai dirmi|puoi dirmi|leggi|leggimi|elenca|elencami|fammi vedere|fammi sapere|mostrami|ricordami|quali|quanti|quante|cosa|che cosa|cos'|che c'è|c'è qualcosa|ci sono|sono libero|sono impegnato|ho qualcosa|ho da fare|ho niente|ho nulla|devo fare|programma|in agenda|agenda|fai vedere|fa vedere|mostra)\b/.test(low)||/\b(ho|abbiamo|che|quali|quanti|quante)\s+(degli |gli |delle |le |dei |qualche |un |una )?(appuntament|impegn|scadenz|visit)/.test(low)||/\?\s*$/.test(t);
+ if(!qw)return null;
+ const base=new Date();let from='',to='',m;
+ const nw={due:2,tre:3,quattro:4,cinque:5,sei:6,sette:7,otto:8,nove:9,dieci:10,quindici:15,venti:20,trenta:30};
+ if(m=low.match(/\bprossim[ie] (\d+|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|quindici|venti|trenta) giorni\b/)){const n=/\d/.test(m[1])?+m[1]:nw[m[1]];from=today();to=ymd(addD(base,Math.min(60,n)))}
+ else if(/\bprossimi giorni\b|\bnei giorni prossimi\b|\bi prossimi\b|\bin arrivo\b|\bprossimamente\b/.test(low)){from=today();to=ymd(addD(base,7))}
+ else if(/\b(settimana prossima|prossima settimana)\b/.test(low)){const mo=mondayOf(addD(base,7));from=ymd(mo);to=ymd(addD(mo,6))}
+ else if(/\b(fine settimana|weekend|week end)\b/.test(low)){let d=(6-base.getDay()+7)%7;if(base.getDay()===0)d=-1;const sa=addD(base,d);from=ymd(sa)<today()?today():ymd(sa);to=ymd(addD(sa,1))}
+ else if(/\b(questa settimana|in settimana|settimana)\b/.test(low)){from=today();to=ymd(addD(mondayOf(base),6));if(to<from)to=from}
+ else if(/\b(mese prossimo|prossimo mese)\b/.test(low)){const a=new Date(base.getFullYear(),base.getMonth()+1,1);from=ymd(a);to=ymd(new Date(a.getFullYear(),a.getMonth()+1,0))}
+ else if(/\b(questo mese|nel mese|mese)\b/.test(low)){from=today();to=ymd(new Date(base.getFullYear(),base.getMonth()+1,0))}
+ else if(m=low.match(/\b(?:tra|fra) (\d+|due|tre|quattro|cinque|sei|sette|dieci|quindici) giorni\b/)){const n=/\d/.test(m[1])?+m[1]:nw[m[1]];from=to=ymd(addD(base,n))}
+ else{const ds=findDates(low);if(ds.length){from=ds[0].date;to=ds.length>1&&/\b(da|dal)\b.*\b(a|al|fino a|fino al)\b/.test(low)?ds[ds.length-1].date:from;if(to<from)to=from}}
+ const ty0=typesIn(low);
+ const hasType=ty0.length||/\b(impegn|appuntament|scadenz|lavor|visit)/.test(low);
+ if(!from&&(/\b(in ordine|tutti|elenco|schermata)\b/.test(low)||!/appuntament|impegn|scadenz|visit|lavor/.test(low)))return null;
+ if(!from){if(!/\b(ho|abbiamo|c'è|ci sono|quali|quanti|quante|dimmi|mi dici|leggi|leggimi|elenca)\b/.test(low)||!hasType)return null;if(/cose da fare|lista/.test(low)&&!/appuntament|impegn|scadenz/.test(low))return null;from=today();to=ymd(addD(base,7))}
+ let types=ty0.filter(x=>x!=='todo');if(/\bimpegn/.test(low))types=[];
+ return{action:'query',from,to,types}}
 function localParse0(t){
+ const qp=queryParse(t);if(qp)return qp;
  const low=t.toLowerCase().replace(/[?!.]/g,' ');
- if(/\b(mostrami|fammi vedere|apri|elenco|elenca|tutti gli|visualizza|vedi|vai)\b/.test(low)&&/appuntament|impegn/.test(low)&&!findDates(low).length&&!/settimana|mese/.test(low))return{action:'show_app'};
- if(/\b(mi dici|dimmi|leggi|leggimi|elenca|mostrami|fammi vedere|quali sono|ricordami|che cosa|cosa|cos'|che)\b/.test(low)&&/(cose da fare|c'è da fare|da fare|la lista|lista delle cose|devo fare)/.test(low)&&!/ricordami di\b/.test(low)&&!/^\s*(aggiungi|metti|inserisci|scrivi)\b/.test(low)&&!findDates(low).length&&!/appuntament|impegn|scadenz/.test(low))return{action:'todo_query'};
+ if(/\b(mostrami|mostra|fammi vedere|fai vedere|fa vedere|vedere|apri|elenco|elenca|tutti gli|visualizza|vedi|vai|in ordine)\b/.test(low)&&/appuntament|impegn/.test(low)&&!findDates(low).length&&!/settimana|mese/.test(low))return{action:'show_app'};
+ if(/\b(mi dici|dimmi|leggi|leggimi|elenca|mostrami|mostra|fammi vedere|fai vedere|fa vedere|fammi sentire|apri|vedere|quali sono|ricordami|che cosa|cosa|cos'|che|c'è|ce|qualcosa|niente|nulla)\b/.test(low)&&/(cose da fare|c'è da fare|da fare|la lista|lista delle cose|devo fare)/.test(low)&&!/ricordami di\b/.test(low)&&!/^\s*(aggiungi|metti|inserisci|scrivi)\b/.test(low)&&!findDates(low).length&&!/appuntament|impegn|scadenz/.test(low))return{action:'todo_query'};
  if(/^\s*(cosa|che cosa|cos'|che)\s*(ho|devo fare)\b/.test(low)||(/^\s*(che|quali|quanti|quante)\b/.test(low)&&/\bho\b/.test(low)&&!findTimes(low).length)||(/\b(ricordami|dimmi|leggi|leggimi|elenca|mostrami|fammi vedere|quali|quanti)\b/.test(low)&&!/ricordami di\b/.test(low)&&/(appuntament|cose da fare|impegn|scadenz|lavor|agenda|programma|attivit|devo fare)/.test(low)&&!findTimes(low).length)){
   const ds=findDates(low);let from=ds[0]?.date||today(),to=from;
   if(/settimana prossima|prossima settimana/.test(low)){const mo=mondayOf(addD(new Date(),7));from=ymd(mo);to=ymd(addD(mo,6))}
@@ -691,7 +715,7 @@ function listLines(lines){const out=[];const seen=new Set();for(let l of lines){
  if(l.length<2||LIST_HEAD.test(l)||!/[a-zà-ù]{2}/i.test(l))continue;if((l.match(/[a-zà-ù]/gi)||[]).length<l.replace(/\s/g,'').length*0.5)continue;
  const k=l.toLowerCase();if(seen.has(k))continue;seen.add(k);out.push({type:'todo',title:cap(l).slice(0,140),date:'',time:'',notes:'',on:true})}return out.slice(0,40)}
 document.addEventListener('click',e=>{if(!e.target.closest('[data-plist]'))return;listMode=true;$('#camb').click()});
-function rExtract(){showAns(`<h4>Ho letto ${extracted.length} ${extracted.length===1?'voce':'voci'}: controlla e inserisci</h4>${extracted.map((x,i)=>`<div class="ex"><input type="checkbox" data-xk="${i}" ${x.on?'checked':''} aria-label="Includi"><div class="exf"><input class="t" data-xf="title" data-xi="${i}" value="${esc(x.title)}" aria-label="Titolo"><input type="date" data-xf="date" data-xi="${i}" value="${esc(x.date)}" aria-label="Data"><select data-xf="type" data-xi="${i}" aria-label="Tipo">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}" ${k===x.type?'selected':''}>${t.n}</option>`).join('')}</select></div></div>`).join('')}<div class="btns"><button type="button" class="ok" id="xins">Inserisci selezionate</button><button type="button" class="cb k-no" id="ansx">Annulla</button></div>`);
+function rExtract(){showAns(`<h4>Ho letto ${extracted.length} ${extracted.length===1?'voce':'voci'}: controlla e inserisci</h4><div class="btns xtop"><button type="button" class="ok" id="xins">Inserisci selezionate</button><button type="button" class="cb k-no" id="ansx">Annulla</button></div>${extracted.map((x,i)=>`<div class="ex"><input type="checkbox" data-xk="${i}" ${x.on?'checked':''} aria-label="Includi"><div class="exf"><input class="t" data-xf="title" data-xi="${i}" value="${esc(x.title)}" aria-label="Titolo"><input type="date" data-xf="date" data-xi="${i}" value="${esc(x.date)}" aria-label="Data"><select data-xf="type" data-xi="${i}" aria-label="Tipo">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}" ${k===x.type?'selected':''}>${t.n}</option>`).join('')}</select></div></div>`).join('')}`);
  $('#ansx').onclick=()=>{extracted=[];showAns('')};
  $('#ans').oninput=$('#ans').onchange=e=>{const t=e.target;if(t.dataset.xk!==undefined)extracted[+t.dataset.xk].on=t.checked;if(t.dataset.xf)extracted[+t.dataset.xi][t.dataset.xf]=t.value};
  $('#xins').onclick=()=>{const A=extracted.filter(x=>x.on&&x.title.trim()).map(x=>norm({id:newId(),...x,title:x.title.trim(),rem:x.date?(TYPES[x.type]||TYPES.todo).rem:[]}));
@@ -736,9 +760,15 @@ function doQuery(r){
  let L=entries(from,to).filter(e=>!isDone(e.it,e.date)&&(!ty.length||ty.includes(e.it.type)));
  if(from<=today()&&(!ty.length||ty.includes('todo')))L=[...overdue().filter(e=>!ty.length||ty.includes(e.it.type)),...L];
  const per=from===to?(from===today()?'Oggi':from===ymd(addD(new Date(),1))?'Domani':cap(fmt(pd(from),{weekday:'long',day:'numeric',month:'long'}))):'Dal '+fmt(pd(from),{day:'numeric',month:'long'})+' al '+fmt(pd(to),{day:'numeric',month:'long'});
- const spoken=L.length?per+' hai '+L.length+(L.length===1?' cosa':' cose')+'. '+L.slice(0,12).map(e=>(from!==to?fmt(pd(e.date),{weekday:'long'})+', ':'')+(e.it.time?'alle '+e.it.time+', ':'')+e.it.title+', '+TYPES[e.it.type].n.toLowerCase()).join('. ')+'.':per+' non hai niente in agenda.';
- showAns(`<h4>${esc(per)}: ${L.length?L.length+(L.length===1?' cosa':' cose'):'niente in agenda'}</h4>${L.length?`<ul class="list">${L.map(e=>row(e)).join('')}</ul>`:''}<div class="btns"><button type="button" class="cb k-mese" id="reread">Leggi ad alta voce</button><button type="button" class="cb k-no" id="ansx">Chiudi</button></div>`);
- cur=pd(from);if(view==='note'||view==='elenco'||view==='mese'||view==='giorno'||view==='settimana')setView(from===to?'giorno':'settimana');
+ const dayName=d=>d===today()?'oggi':d===ymd(addD(new Date(),1))?'domani':d===ymd(addD(new Date(),2))?'dopodomani':fmt(pd(d),{weekday:'long',day:'numeric',month:'long'});
+ const tw=ty.length===1&&ty[0]==='app'?['appuntamento','appuntamenti']:ty.length===1&&ty[0]==='sca'?['scadenza','scadenze']:['impegno','impegni'];
+ const say1=e=>(e.it.time?'alle '+e.it.time.replace(/^0/,'').replace(':00','')+', ':'')+e.it.title+(ty.length===1?'':', '+TYPES[e.it.type].n.toLowerCase());
+ let spoken;if(!L.length)spoken=(from===to?cap(dayName(from)):per)+' non hai '+tw[1]+'. Sei libero.';
+ else if(from===to)spoken=cap(dayName(from))+' hai '+L.length+' '+tw[L.length===1?0:1]+'. '+L.slice(0,15).map(e=>cap(say1(e))).join('. ')+'.';
+ else{const g=[];for(const e of L.slice(0,20)){const k=e.date<today()?'in ritardo':dayName(e.date);let x=g.find(y=>y.k===k);if(!x)g.push(x={k,L:[]});x.L.push(e)}
+  spoken=per+' hai '+L.length+' '+tw[L.length===1?0:1]+'. '+g.map(x=>cap(x.k)+': '+x.L.map(say1).join('; ')).join('. ')+'.'}
+ showAns(`<h4>${esc(per)}: ${L.length?L.length+' '+tw[L.length===1?0:1]:'nessun '+tw[0]}</h4>${L.length?`<ul class="list">${L.map(e=>row(e)).join('')}</ul>`:''}<div class="btns"><button type="button" class="cb k-mese" id="reread">Leggi ad alta voce</button><button type="button" class="cb k-no" id="ansx">Chiudi</button></div>`);
+ cur=pd(from);if(view!=='oggi')setView('oggi');window.scrollTo({top:0,behavior:'smooth'});
  $('#reread').onclick=()=>speak(spoken,true);$('#ansx').onclick=()=>showAns('');speak(spoken);return spoken}
 function askDel(it){openForm(it);$('#fdel').dataset.sure=1;$('#fdel span').textContent='Conferma eliminazione';$('#fdel').scrollIntoView({block:'center'})}
 function applyCmd(r,text){
@@ -750,7 +780,7 @@ function applyCmd(r,text){
  if(r.action==='create'){const p=pick(ii);const x=norm({id:'x',...p});const pre={type:x.type,title:x.title,date:x.date,time:x.time,end:x.end,rep:x.rep,notes:x.notes,pr:x.pr};if(Array.isArray(p.rem))pre.rem=x.rem;if(!p.date)pre.date=x.type==='todo'?'':today();openForm(null,pre);say('Controlla e tocca Salva.')}
  else if(r.action==='query'){doQuery(r);say('Ecco cosa ho trovato.')}
  else if(r.action==='show_app'){q='';setView('elenco');const L=entries(today(),ymd(addD(new Date(),7))).filter(e=>!isDone(e.it,e.date)&&e.it.type!=='todo');
-  const t=L.length?'Ecco i tuoi appuntamenti. Nei prossimi sette giorni ne hai '+L.length+'. '+L.slice(0,5).map(e=>when(e)+', '+e.it.title).join('. ')+'.':'Ecco i tuoi appuntamenti. Nei prossimi sette giorni non ne hai.';
+  const t=L.length?'Ecco i tuoi appuntamenti. Nei prossimi sette giorni ne hai '+L.length+'. '+L.slice(0,10).map(e=>when(e)+', '+e.it.title).join('. ')+'.':'Ecco i tuoi appuntamenti. Nei prossimi sette giorni non ne hai.';
   h.textContent='Ecco i tuoi appuntamenti in ordine di data.';speak(t);try{scrollTo({top:0,behavior:'smooth'})}catch(e){}}
  else if(r.action==='todo_query'){const L=items.filter(i=>!i.date&&!i.done).sort((a,b)=>b.pr-a.pr||b.up-a.up);q='';setView('note');
   const t=L.length?'Hai '+L.length+(L.length===1?' cosa da fare: ':' cose da fare: ')+L.slice(0,15).map(i=>i.title).join(', ')+(L.length>15?' e altre.':'.'):'La lista delle cose da fare è vuota.';
