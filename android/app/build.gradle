@@ -19,6 +19,15 @@ android {
         }
     }
     signingConfigs {
+        debug {
+            def dks = System.getenv("AGENDA_DEBUG_KS")
+            if (dks) {
+                storeFile file(dks)
+                storePassword "android"
+                keyAlias "androiddebugkey"
+                keyPassword "android"
+            }
+        }
         release {
             def ks = System.getenv("AGENDA_KEYSTORE")
             if (ks) {

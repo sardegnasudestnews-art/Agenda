@@ -27,8 +27,15 @@ jobs:
       - name: Chiave di prova stabile
         uses: actions/cache@v4
         with:
-          path: ~/.android/debug.keystore
-          key: agenda-debug-keystore-v1
+          path: ~/agenda-prova.keystore
+          key: agenda-prova-keystore-v2
+
+      - name: Crea la chiave di prova se manca
+        run: |
+          if [ ! -f ~/agenda-prova.keystore ]; then
+            keytool -genkeypair -keystore ~/agenda-prova.keystore -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          echo "AGENDA_DEBUG_KS=$HOME/agenda-prova.keystore" >> "$GITHUB_ENV"
 
       - name: Prepara l'app
         run: |
