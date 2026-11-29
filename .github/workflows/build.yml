@@ -1,0 +1,60 @@
+name: Crea APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Prepara l'app
+        run: |
+          npm ci
+          npm run build
+          npx cap sync android
+
+      - name: Chiave di firma
+        env:
+          KEYSTORE_B64: ${{ secrets.AGENDA_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then echo "Manca il segreto AGENDA_KEYSTORE_B64" && exit 1; fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/agenda.keystore"
+          echo "AGENDA_KEYSTORE=$RUNNER_TEMP/agenda.keystore" >> "$GITHUB_ENV"
+
+      - name: Costruisci APK
+        env:
+          AGENDA_KEYSTORE_PASSWORD: ${{ secrets.AGENDA_KEYSTORE_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon -PversionCode=$VERSION_CODE
+          cp app/build/outputs/apk/release/app-release.apk ../Agenda.apk
+
+      - name: Pubblica
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.${{ github.run_number }}
+          name: Agenda 1.${{ github.run_number }}
+          body: "Scarica **Agenda.apk** qui sotto dal telefono e aprilo per installare o aggiornare l'app."
+          files: Agenda.apk
+          make_latest: true

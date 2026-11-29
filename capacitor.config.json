@@ -1,0 +1,9 @@
+{
+  "appId": "it.agenda.personale",
+  "appName": "Agenda",
+  "webDir": "www",
+  "android": { "backgroundColor": "#23307a" },
+  "plugins": {
+    "LocalNotifications": { "smallIcon": "ic_stat_agenda", "iconColor": "#23307a" }
+  }
+}
