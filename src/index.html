@@ -168,6 +168,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-size:14px;font-weight:600;color
 #cmd{margin-top:10px}.linkb{border:0;background:none;color:var(--mute);text-decoration:underline;font-size:14px;min-height:36px;padding:0}
 .chooser{gap:12px}.bigc{display:flex;align-items:center;gap:14px;border:0;border-radius:16px;color:#fff;padding:16px;text-align:left;min-height:76px}
 .bigc .ic{width:30px;height:30px;flex:none}.bigc span{display:flex;flex-direction:column}.bigc b{font-size:20px}.bigc small{font-size:14px;opacity:.92}
+.vrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.vrow label{font-weight:600}.vrow select{flex:1 1 160px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font-size:16px}
 .cb svg{width:20px;height:20px;flex:none}#new{display:none!important}.sheet .quick .q-cam{flex-direction:row;color:#fff;font-size:16px}.more2 summary{font-weight:700;color:var(--ink)}.more2 .quick{padding-top:4px}
 @media(max-width:600px){.main2 .talk,.addbig{padding:12px;gap:10px;min-height:64px}.main2 .talk .ic,.addbig .ic{width:26px;height:26px;padding:6px}.main2 b{font-size:18px}.main2 small{display:none}}
 .fab{display:none;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:32px;line-height:1;box-shadow:0 6px 18px #0004;z-index:10}
@@ -218,6 +219,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-size:14px;font-weight:600;color
   <div class="card" id="soon"></div>
   <div class="card">
    <h3>Impostazioni e dati</h3><div class="btns" style="margin:0 0 10px"><button class="cb k-bell" id="bell" title="Avvisi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9M10 20a2 2 0 0 0 4 0"/></svg><span id="bellt">Attiva avvisi</span></button><button class="cb k-voice" id="voice" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span id="voicet">Voce attiva</span></button></div>
+   <div class="vrow"><label for="vsel">Voce</label><select id="vsel"><option value="auto">Automatica (donna)</option></select><button type="button" class="cb k-sett" id="vtest">Prova</button></div>
    <div class="legend" id="legend"></div>
    <p class="small" id="notest">Gli avvisi arrivano come notifiche del telefono anche ad app chiusa e schermo bloccato. Dalla notifica puoi toccare Fatto o Rimanda.</p>
    <p class="small" id="sync">Dati salvati solo su questo telefono.</p>
@@ -506,8 +508,20 @@ let dict=null,dTarget=null,dAuto=false,dTimer=0,smp=null,tts=null;
 let voiceOn=ls.get('agenda.voice.v1',true);
 function paintVoice(){$('#voice').setAttribute('aria-pressed',voiceOn);$('#voicet').textContent=voiceOn?'Voce attiva':'Voce spenta'}
 $('#voice').onclick=()=>{voiceOn=!voiceOn;ls.set('agenda.voice.v1',voiceOn);paintVoice();if(voiceOn)speak('Ti risponderò a voce.',true);else{try{NT.TextToSpeech?.stop();speechSynthesis.cancel()}catch(e){}}};
+let vpref=ls.get('agenda.vpick.v1','auto');
+const FEM=/google italiano|alice|elsa|federica|paola|silvia|isabella|carla|chiara|giulia|bianca|female|donna|-itb-|-kda-|-ita-/i,MALE=/luca|cosimo|diego|giorgio|\bmale|uomo|-itc-|-itd-/i;
+const isFem=n=>FEM.test(n)&&!MALE.test(n);
+function vlabel(n){const m=n.match(/-x-(\w+)-(local|network)/i);return (m?'Voce '+m[1].toUpperCase()+(m[2]==='local'?' (sul telefono)':' (online)'):n)+(isFem(n)?' · donna':MALE.test(n)?' · uomo':'')}
+$('#vsel').onchange=e=>{vpref=e.target.value;ls.set('agenda.vpick.v1',vpref)};
+$('#vtest').onclick=()=>speak('Ciao, sono la voce della tua agenda.',true);
+let aVoices=[];
+function pickAV(){const L=aVoices.map((v,i)=>({v,i})).filter(x=>/^it/i.test(x.v.lang||''));if(vpref!=='auto'){const f=L.find(x=>x.v.name===vpref);if(f)return f.i}const f=L.find(x=>isFem(x.v.name||''))||L.find(x=>/local/i.test(x.v.name||'')&&!MALE.test(x.v.name||''));return f?f.i:undefined}
+async function loadAV(){if(!native)return;try{aVoices=(await NT.TextToSpeech.getSupportedVoices()).voices||[]}catch(e){aVoices=[]}
+ const L=aVoices.filter(v=>/^it/i.test(v.lang||'')).sort((a,b)=>isFem(b.name)-isFem(a.name));
+ $('#vsel').innerHTML='<option value="auto">Automatica (donna)</option>'+L.map(v=>`<option value="${esc(v.name)}">${esc(vlabel(v.name))}</option>`).join('');$('#vsel').value=L.some(v=>v.name===vpref)?vpref:'auto'}
+setTimeout(loadAV,800);
 function speak(t,force){if(!voiceOn&&!force)return;t=String(t).slice(0,3900);
- if(native&&NT.TextToSpeech){NT.TextToSpeech.stop().catch(()=>{}).finally(()=>NT.TextToSpeech.speak({text:t,lang:'it-IT',rate:1,pitch:1,volume:1,category:'ambient'}).catch(()=>{}));return}
+ if(native&&NT.TextToSpeech){const o={text:t,lang:'it-IT',rate:1,pitch:1.05,volume:1,category:'ambient'};const vi=pickAV();if(vi!==undefined)o.voice=vi;NT.TextToSpeech.stop().catch(()=>{}).finally(()=>NT.TextToSpeech.speak(o).catch(()=>{}));return}
  try{if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';speechSynthesis.speak(u)}}catch(e){}}
 let listening=false;
 function setRec(on,auto){$('#mic').classList.toggle('rec',on&&auto);$('#nmic').classList.toggle('rec',on&&!auto);$('#talkt').textContent=on&&auto?'Ti ascolto… parla ora':'Parla';if(on&&auto)$('#cmdh').textContent='Ti ascolto…'}
