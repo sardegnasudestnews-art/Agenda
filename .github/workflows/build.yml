@@ -52,10 +52,10 @@ jobs:
           cd android
           chmod +x gradlew
           if [ -n "$AGENDA_KEYSTORE" ]; then
-            ./gradlew assembleRelease --no-daemon -PversionCode=$VERSION_CODE
+            ./gradlew assembleRelease --no-daemon
             cp app/build/outputs/apk/release/app-release.apk ../Agenda.apk
           else
-            ./gradlew assembleDebug --no-daemon -PversionCode=$VERSION_CODE
+            ./gradlew assembleDebug --no-daemon
             cp app/build/outputs/apk/debug/app-debug.apk ../Agenda.apk
           fi
 
