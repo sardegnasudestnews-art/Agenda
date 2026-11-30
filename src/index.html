@@ -255,7 +255,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   <fieldset id="frl" class="repf"><legend>🔁 Ripeti</legend><select id="fr" aria-label="Ripeti"></select><div id="frepx" hidden><div class="repn"><span>Ogni</span><input type="number" id="frn" min="1" max="365" value="1" inputmode="numeric" aria-label="Ogni quanti"><span id="frnu">giorni</span></div><div class="chips" id="frwd" hidden></div><p class="small" id="frmh"></p><label class="tg"><input type="checkbox" id="fins"> Se non lo segno come fatto, ricordamelo ogni giorno finché non lo faccio</label></div></fieldset><div class="g3" id="fdt"><label>Data<input type="date" id="fd"></label><label>Ora<input type="time" id="fo"></label><label>Fine<input type="time" id="fe"></label></div>
   <div class="g3 g2"><label>Priorità<select id="fp"><option value="0">Bassa</option><option value="1">Normale</option><option value="2">Alta</option></select></label></div>
   <fieldset id="fremw"><legend>Avvisami prima</legend><div class="chips" id="frem"></div><p class="remh" id="fremh"></p></fieldset>
-  <fieldset id="frmdw" hidden><legend>⏰ Ricordamelo</legend><div class="rmq" id="frq"><button type="button" data-rq="0|18:00">Oggi 18:00</button><button type="button" data-rq="1|09:00">Domani 9:00</button><button type="button" data-rq="1|18:00">Domani 18:00</button><button type="button" data-rq="clear">Nessun promemoria</button></div><div class="g3 g2"><label>Giorno<input type="date" id="frd"></label><label>Ora<input type="time" id="frt"></label></div></fieldset><label class="tg" id="fnagw"><input type="checkbox" id="fnag"> Ricordamelo ogni ora finché non lo segno come fatto</label>
+  <fieldset id="frmdw" hidden><legend>⏰ Ricordamelo</legend><div class="rmq" id="frq"><button type="button" data-rq="0|18:00">Oggi 18:00</button><button type="button" data-rq="1|08:00">Domani 8:00</button><button type="button" data-rq="1|18:00">Domani 18:00</button><button type="button" data-rq="clear">Nessun promemoria</button></div><div class="g3 g2"><label>Giorno<input type="date" id="frd"></label><label>Ora<input type="time" id="frt"></label></div></fieldset><label class="tg" id="fnagw"><input type="checkbox" id="fnag"> Ricordamelo ogni ora finché non lo segno come fatto</label>
   <fieldset><legend>Lista (spesa, farmaci, cose da portare…)</legend><ul class="cl" id="fl"></ul><div class="cmd"><input id="fli" placeholder="Aggiungi una voce" autocomplete="off" enterkeyhint="done"><button type="button" class="cb k-sett" id="flb"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Aggiungi</button></div></fieldset>
   <label for="fn">Note</label><div class="fmic"><textarea id="fn" rows="3" maxlength="2000"></textarea><button type="button" class="mic dmic" id="fnmic" aria-label="Detta le note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
   <fieldset id="fatt" hidden><legend>Foto e documenti</legend><div class="att" id="fat"></div><button type="button" class="cb k-foto" id="fphoto"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Aggiungi foto</button></fieldset>
@@ -540,7 +540,7 @@ $('#ov').onclick=e=>{if(e.target.id==='ov')closeForm()};
 $('#fdel').onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.querySelector('span').textContent='Conferma eliminazione';return}const id=editing.id;closeForm();remove(id)};
 $('#f').onsubmit=e=>{e.preventDefault();
  const title=$('#ft').value.trim();if(!title){$('#ft').focus();$('#ft').placeholder='Scrivi un titolo';return}
- const td=fType==='todo',rd=td?$('#frd').value:'',rt=rd?($('#frt').value||'09:00'):'';const it=norm({...(editing||{}),id:editing?.id||newId(),type:fType,title,date:td?rd:($('#fd').value||today()),time:td?rt:$('#fo').value,end:td?'':$('#fe').value,rep:td?'':$('#fr').value,repN:td?1:(parseInt($('#frn').value)||1),repDays:td||$('#fr').value!=='w'?[]:fDays,ins:td?false:($('#fr').value?$('#fins').checked:false),notes:$('#fn').value,rem:td?(rd?[0]:[]):fRem,pr:$('#fp').value,nag:td?false:$('#fnag').checked,list:fList,att:fAtt});
+ const td=fType==='todo',rd=td?$('#frd').value:'',rt=rd?($('#frt').value||'08:00'):'';const it=norm({...(editing||{}),id:editing?.id||newId(),type:fType,title,date:td?rd:($('#fd').value||today()),time:td?rt:$('#fo').value,end:td?'':$('#fe').value,rep:td?'':$('#fr').value,repN:td?1:(parseInt($('#frn').value)||1),repDays:td||$('#fr').value!=='w'?[]:fDays,ins:td?false:($('#fr').value?$('#fins').checked:false),notes:$('#fn').value,rem:td?(rd?[0]:[]):fRem,pr:$('#fp').value,nag:td?false:$('#fnag').checked,list:fList,att:fAtt});
  if(it.date){const now=Date.now();for(const d of occs(it,ymd(addD(new Date(),-3)),ymd(addD(new Date(),33)))){for(const off of it.rem){const at=startMs(it,d)-off*6e4;if(at<now-6e4)fired[it.id+'|'+d+'|'+off]=now}const st=startMs(it,d);for(let n=1;n<=Math.min(48,Math.floor((now-st)/36e5));n++)fired[it.id+'|'+d+'|nag'+n]=now}ls.set(LF,fired)}
  if(!it.date&&it.rem.length)toast('Senza data non posso avvisarti: aggiungi una data.');
  closeForm();upsert(it);if(it.rem.length&&it.date)askPermOnce();
@@ -725,7 +725,28 @@ function wizardParse(t){const low=t.toLowerCase().replace(/[.,!?]/g,' ').replace
  if(/^(appuntamento|impegno|evento|visita)$/.test(r))return{action:'wizard',kind:'app'};
  if(/^(cosa da fare|cose da fare|attivit[aà]|da fare|promemoria|voce alla lista|cosa alla lista)$/.test(r))return{action:'wizard',kind:'todo'};
  return null}
-function localParse(t){t=normSpeech(t);{const w=wizardParse(t);if(w)return w}const pr=parseRem(t);if(!pr)return localParse0(t);
+// "tra 10 minuti ricordami di…", "fra un'ora e mezza …": work out the date and time from now
+function relParse(t){const low=t.toLowerCase().replace(/[’`]/g,"'");
+ const NUM='(\\d+|un|una|uno|'+NWRE+')';
+ const re=new RegExp("\\b(?:tra|fra)\\s+(?:(mezz' ?ora)|(un quarto d'ora)|"+NUM+"\\s*(?:'\\s*)?(minuti|minuto|min|ore|ora)(\\s+e\\s+(?:mezza|mezzo|un quarto|"+NUM+"\\s+minuti))?|un'\\s*ora(\\s+e\\s+(?:mezza|mezzo|un quarto|"+NUM+"\\s+minuti))?)(?=\\s|,|\\.|$)");
+ const m=low.match(re);if(!m)return null;
+ const n=x=>x==null?0:/^\d+$/.test(x)?+x:x==='un'||x==='una'||x==='uno'?1:(NW[x]||0);
+ const extra=e=>!e?0:/mezz/.test(e)?30:/quarto/.test(e)?15:n((e.match(/(\d+|[a-zà-ù]+)\s+minuti/)||[])[1]);
+ let mins;
+ if(m[1])mins=30;else if(m[2])mins=15;
+ else if(m[4]){const k=n(m[3]);mins=/^(ore|ora)$/.test(m[4])?k*60+extra(m[5]):k}
+ else mins=60+extra(m[7]);
+ if(!mins||mins>60*72)return null;
+ const at=new Date(Date.now()+mins*6e4);
+ const rest=(t.slice(0,m.index)+' '+t.slice(m.index+m[0].length)).replace(/\s+/g,' ').replace(/^\s*[,.]\s*|\s*[,.]\s*$/g,'').trim();
+ if(!rest)return null;
+ let r=localParse(/^\s*(ricordami|avvisami|ricorda|promemoria|aggiungi|inserisci|metti|segna)\b/i.test(rest)?rest:'ricordami di '+rest);
+ if(!r||r.action!=='create'||!r.item)return null;
+ const it=r.item;it.title=(it.title||'').replace(/^\s*(tra|fra)\s*$/i,'').replace(/^\s*(?:che\s+)?(?:devo|dovrei|di)\s+/i,'').replace(/^\s*che\s+/i,'').trim()||rest;it.title=it.title.charAt(0).toUpperCase()+it.title.slice(1);
+ it.date=ymd(at);it.time=String(at.getHours()).padStart(2,'0')+':'+String(at.getMinutes()).padStart(2,'0');delete it.end;it.rem=[0];
+ if(it.type==='todo')it.type='app';
+ r.rel=mins;return r}
+function localParse(t){{const rr=relParse(t);if(rr)return rr}t=normSpeech(t);{const w=wizardParse(t);if(w)return w}const pr=parseRem(t);if(!pr)return localParse0(t);
  const rest=pr.rest.replace(/^\s*(?:,|e|per|del|della|dello|dell'|al|alla|all')\s+/i,'');
  if(pr.start&&!findTimes(rest.toLowerCase()).length&&!/^\s*(aggiungi|inserisci|metti|segna|crea|nuovo|nuova|ho)\b/i.test(rest)){const r=localParse0('modifica '+rest);if(r.action==='update'){r.item={rem:pr.rem};return r}}
  const r=localParse0(rest||t);if((r.action==='create'||r.action==='update')&&r.item&&r.item.type!=='todo')r.item.rem=pr.rem;return r}
@@ -799,7 +820,7 @@ function createParse(t){
   let h=m[2]!==undefined?+m[2]:(/mezzogiorno/.test(m[1])?12:NaN);let mi=m[3]==='mezza'?30:m[3]==='un quarto'?15:m[3]?+m[3]:0;
   if(!isNaN(h)&&h<24&&mi<60){if(m[4]&&/pom|sera/.test(m[4])&&h<12)h+=12;else if(!m[4]&&h>=1&&h<=6)h+=12;time=pad(h)+':'+pad(mi);take(m[1].trim())}}
  if(m=s.match(/\sfinoalle (\d{1,2})(?::(\d{2}))?/)){let h=+m[1];const mi=m[2]?+m[2]:0;if(time&&h<+time.slice(0,2)&&h<12)h+=12;if(h<24&&mi<60)endT=pad(h)+':'+pad(mi);take(m[0].trim())}
- if(m=s.match(/\s((?:di |del |nel |in )?(pomeriggio|sera|stasera|mattina|mattino|stamattina|notte))(?=\s)/)){if(time){let h=+time.slice(0,2);const mi=time.slice(3);if(/pom|sera|notte/.test(m[2])&&h<12)h+=12;if(/matt/.test(m[2])&&h>12&&h-12<=7&&!/\b1[3-9]|2\d/.test(low))h-=12;time=pad(h)+':'+mi}if(m[2]!=='stasera'&&m[2]!=='stamattina')take(m[1])}
+ if(m=s.match(/\s((?:di |del |nel |in )?(pomeriggio|sera|stasera|mattina|mattino|stamattina|notte))(?=\s)/)){if(time){let h=+time.slice(0,2);const mi=time.slice(3);if(/pom|sera|notte/.test(m[2])&&h<12)h+=12;if(/matt/.test(m[2])&&h>12&&h-12<=7&&!/\b1[3-9]|2\d/.test(low))h-=12;time=pad(h)+':'+mi}else if(/pom/.test(m[2]))time='14:00';else if(/sera/.test(m[2]))time='18:00';else if(/matt/.test(m[2]))time='08:00';if(m[2]!=='stasera'&&m[2]!=='stamattina')take(m[1])}
  if(!date&&(m=s.match(/\s((?:il |per il |entro il |l')(\d{1,2}))(?=\s)(?!\s*(?:\/|-|di\s+)?(?:\d|gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre))/))){const dd=+m[2];if(dd>=1&&dd<=31){let d=new Date(base.getFullYear(),base.getMonth(),dd);if(ymd(d)<today())d=new Date(base.getFullYear(),base.getMonth()+1,dd);date=ymd(d);take(m[1])}}
  let rr=null;
  {const DN=['domenic','luned','marted','mercoled','gioved','venerd','sabat'];let mm;
@@ -816,12 +837,12 @@ function createParse(t){
  title=title.replace(/(^|\s)(luned[iì]|marted[iì]|mercoled[iì]|gioved[iì]|venerd[iì]|sabato|domenica)(?=\s|$)/i,m=>date?' ':m).replace(/[\s,;:.\-]+$/,'').replace(/^\s*(aggiungi|inserisci|metti|segna|crea|nuovo|nuova|ricordami di|ricordami|ho|c'è|c'e)\s+/i,' ').replace(/^\s*(un |una |il |la |lo |l')?(appuntamento|scadenza|lavoro|impegno)\s*(con|dal|dalla|per|di)?\s+/i,' ').replace(/\s+(il|la|alle|di)\s*$/i,'').replace(/^\s*(dal|dalla|dallo|dai|dagli|dalle)\s+/i,' ').replace(/^\s*(devo|dovrei|ho da|di)\s+/i,' ').replace(/\s+(e|,)\s*$/i,'').replace(/^\s*(devo|dovrei|di)\s+/i,' ').replace(/\s+/g,' ').trim();
  if(!title)title=TYPES[type].n;
  const rmd=/\b(ricordami|ricordarmi|ricordati|ricordamelo)\b/.test(low)&&!/\b(appuntament|visita|riunion|dentist|dottor|medic)/.test(low);
- if(rmd&&(date||time)&&!/\b(scadenz|bollett|pagar)/.test(low))type='todo';
+ if(rmd&&(date||time)&&!/\b(scadenz|bollett|pagar)/.test(low))type='app';
  if(type==='todo'&&(date||time)&&!rmd)type='app';
  if(!date&&type!=='todo')date=today();
  if(rr){title=(' '+title+' ').replace(/\s(ogni|tutti i|tutte le|tutti|tutte)(?=\s)/gi,' ').replace(/^\s*(e|,)\s+/i,' ').replace(/\s+/g,' ').trim();title=cap(title.replace(/^\s*(e|,)\s+/i,''))||TYPES[type].n}
  if(rr&&type==='todo')type='app';if(rr&&!date)date=today();
- if(type==='todo'&&date&&!time)time='09:00';const item={type,title:cap(title),date,time};if(type==='todo'&&date)item.rem=[0];if(rr){Object.assign(item,rr);item.ins=true;if(!time)item.rem=[0]}if(endT)item.end=endT;return{action:'create',item};
+ if((type==='todo'||rmd)&&date&&!time&&!rr)time='08:00';const item={type,title:cap(title),date,time};if((type==='todo'||rmd)&&date)item.rem=[0];if(rr){Object.assign(item,rr);item.ins=true;if(!time)item.rem=[0]}if(endT)item.end=endT;return{action:'create',item};
 }
 function cmdPrompt(text){
  const t=today(),wd=fmt(new Date(),{weekday:'long'}),from=ymd(addD(new Date(),-30)),to=ymd(addD(new Date(),120));
@@ -880,7 +901,7 @@ async function runWizard(kind){const my=++wizOn;if(!micOn){openForm(null,kind===
  let a=await ask(my,kind==='todo'?'Cosa devi fare?':kind==='rec'?'Che cosa si ripete?':'Che appuntamento è?');if(a==null)return;
  if(a)fill('#ft',cap(a.replace(/[.!?]+$/,'')));
  if(kind==='todo'){a=await ask(my,'Vuoi che te lo ricordi in un giorno preciso? Dimmi quando, oppure di\' no.');if(a==null)return;
-  if(a&&!isNo(a)){const it=createParse(normSpeech('ricordami '+a+' di x')).item;if(it.date){fill('#frd',it.date);fill('#frt',it.time||'09:00')}}}
+  if(a&&!isNo(a)){const it=createParse(normSpeech('ricordami '+a+' di x')).item;if(it.date){fill('#frd',it.date);fill('#frt',it.time||'08:00')}}}
  else if(kind==='rec'){let rr=null;for(let k=0;k<2&&!rr;k++){a=await ask(my,k?'Non ho capito. Di\' per esempio: ogni giorno, ogni lunedì, ogni primo del mese.':'Ogni quanto si ripete? Per esempio ogni giorno, ogni lunedì, ogni primo del mese.');if(a==null)return;
    const it=createParse(normSpeech((/\b(ogni|tutti|tutte)\b/i.test(a)?'':'ogni ')+a+' x')).item;if(it.rep)rr=it}
   if(rr){fill('#fr',rr.rep);fill('#frn',rr.repN||1);fDays=[...(rr.repDays||[])];if(rr.date)fill('#fd',rr.date);if(rr.time)fill('#fo',rr.time);if(typeof paintRep==='function')paintRep()}
