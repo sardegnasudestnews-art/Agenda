@@ -1,4 +1,5 @@
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
+const Avvisi = registerPlugin('Avvisi');
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { App } from '@capacitor/app';
 import { Camera } from '@capacitor/camera';
@@ -7,4 +8,4 @@ import { Share } from '@capacitor/share';
 import { SpeechRecognition } from '@capacitor-community/speech-recognition';
 import { TextToSpeech } from '@capacitor-community/text-to-speech';
 import { CapacitorPluginMlKitTextRecognition as OCR } from '@pantrist/capacitor-plugin-ml-kit-text-recognition';
-window.N = { Capacitor, LocalNotifications, App, Camera, Filesystem, Share, SpeechRecognition, TextToSpeech, OCR };
+window.N = { Capacitor, LocalNotifications, App, Camera, Filesystem, Share, SpeechRecognition, TextToSpeech, OCR, Avvisi };
