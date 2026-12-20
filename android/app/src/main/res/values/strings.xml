@@ -4,4 +4,6 @@
     <string name="title_activity_main">Agenda</string>
     <string name="package_name">it.agenda.personale</string>
     <string name="custom_url_scheme">it.agenda.personale</string>
+    <string name="widget_desc">I prossimi appuntamenti della tua agenda</string>
+    <string name="widget_label">Agenda di oggi</string>
 </resources>
