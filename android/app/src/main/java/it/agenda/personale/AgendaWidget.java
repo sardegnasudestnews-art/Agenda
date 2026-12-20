@@ -58,6 +58,7 @@ public class AgendaWidget extends AppWidgetProvider {
         String titolo = new SimpleDateFormat("EEEE d MMMM", it).format(cal.getTime());
         titolo = titolo.substring(0, 1).toUpperCase(it) + titolo.substring(1);
 
+        boolean scuro = (c.getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES;
         SpannableStringBuilder sb = new SpannableStringBuilder();
         String dati = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("dati", null);
         int n = 0;
@@ -88,14 +89,14 @@ public class AgendaWidget extends AppWidgetProvider {
                         int s0 = sb.length();
                         sb.append(g.toUpperCase(it));
                         sb.setSpan(new StyleSpan(Typeface.BOLD), s0, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                        sb.setSpan(new ForegroundColorSpan(Color.parseColor("#5B5F7A")), s0, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                        sb.setSpan(new ForegroundColorSpan(Color.parseColor(scuro ? "#A3A7C4" : "#5B5F7A")), s0, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                         gruppo = g;
                     }
                     sb.append("\n");
                     int s1 = sb.length();
                     sb.append(h.isEmpty() ? "•" : h);
                     int col;
-                    try { col = Color.parseColor(o.optString("c", "#2F63D6")); } catch (Exception x) { col = Color.parseColor("#2F63D6"); }
+                    try { col = Color.parseColor(o.optString(scuro ? "k" : "c", "#2F63D6")); } catch (Exception x) { col = Color.parseColor("#2F63D6"); }
                     sb.setSpan(new StyleSpan(Typeface.BOLD), s1, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                     sb.setSpan(new ForegroundColorSpan(col), s1, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                     sb.append("  ").append(o.optString("s", ""));
