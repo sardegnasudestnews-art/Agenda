@@ -78,4 +78,16 @@ public class AvvisiPlugin extends Plugin {
     public void app(PluginCall call) {
         apri(call, new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getContext().getPackageName())));
     }
+
+    // the home screen widget: the app sends the next appointments as JSON text
+    @PluginMethod
+    public void widget(PluginCall call) {
+        String dati = call.getString("dati", "[]");
+        try {
+            AgendaWidget.salva(getContext(), dati);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("widget non aggiornato");
+        }
+    }
 }
