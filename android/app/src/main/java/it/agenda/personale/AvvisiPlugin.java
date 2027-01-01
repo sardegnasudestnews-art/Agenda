@@ -1,17 +1,21 @@
 package it.agenda.personale;
 
 import android.app.AlarmManager;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.PowerManager;
 import android.provider.Settings;
+import android.webkit.MimeTypeMap;
+import androidx.core.content.FileProvider;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import java.io.File;
 
 // Helps the user keep reminders working when the app is closed:
 // battery optimisation, exact alarms and the notification settings page.
@@ -88,6 +92,30 @@ public class AvvisiPlugin extends Plugin {
             call.resolve();
         } catch (Exception e) {
             call.reject("widget non aggiornato");
+        }
+    }
+
+    // opens an attached PDF or document with the phone's own viewer; only files the app saved in "allegati"
+    @PluginMethod
+    public void apriFile(PluginCall call) {
+        try {
+            Context c = getContext();
+            String path = Uri.parse(call.getString("uri", "")).getPath();
+            if (path == null) { call.reject("file non trovato"); return; }
+            File f = new File(path).getCanonicalFile();
+            File dir = new File(c.getFilesDir(), "allegati").getCanonicalFile();
+            if (!f.getPath().startsWith(dir.getPath() + File.separator) || !f.isFile()) { call.reject("file non trovato"); return; }
+            String n = f.getName();
+            String mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(n.substring(n.lastIndexOf('.') + 1).toLowerCase());
+            Intent i = new Intent(Intent.ACTION_VIEW);
+            i.setDataAndType(FileProvider.getUriForFile(c, c.getPackageName() + ".fileprovider", f), mime != null ? mime : "*/*");
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            c.startActivity(i);
+            call.resolve();
+        } catch (ActivityNotFoundException e) {
+            call.reject("nessuna app per aprire il file");
+        } catch (Exception e) {
+            call.reject("file non aperto");
         }
     }
 }
